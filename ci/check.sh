@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../game"
+mkdir -p ../build
+run_godot() {
+    local log="../build/$1.log"
+    shift
+    timeout 180 godot --headless "$@" 2>&1 | tee "$log"
+    if grep -Eq 'SCRIPT ERROR:|ERROR:|^FAIL ' "$log"; then exit 1; fi
+}
+godot --version | grep -F '4.7.2.stable.official.ed1daf0bf'
+run_godot import --import
+for script in lab/*.gd player/*.gd ui/*.gd tests/*.gd; do
+    run_godot "check-$(basename "$script")" --check-only --script "$script"
+done
+run_godot startup --quit-after 60
+for fps in 30 60; do
+    run_godot "tests-$fps" --fixed-fps "$fps" --script tests/smoke.gd --quit-after 900
+    grep -E '^CHECKS [1-9][0-9]* FAILURES 0$' "../build/tests-$fps.log"
+done
