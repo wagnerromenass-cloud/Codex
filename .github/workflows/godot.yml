@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      XDG_DATA_HOME: ${{ runner.temp }}/ecos/data
-      XDG_CONFIG_HOME: ${{ runner.temp }}/ecos/config
+      XDG_DATA_HOME: ${{ github.workspace }}/.ci-local/data
+      XDG_CONFIG_HOME: ${{ github.workspace }}/.ci-local/config
       RELEASE: https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
