@@ -1,0 +1,23 @@
+# Resultados da preparação local
+
+Escopo inicial em main sem commit. Versões no [inventário](../Development/environment.md).
+
+| Verificação | Resultado | Evidência |
+| --- | --- | --- |
+| Git na raiz original | BLOQUEADO | git status informou ausência de repositório |
+| Executável | APROVADO | godot --version e godot4 --headless --version retornaram 4.7.2.stable.official.ed1daf0bf |
+| Interface de validação | VALIDAÇÃO ESTÁTICA | Ajuda lista --check-only com --script |
+| Estrutura e YAML | APROVADO | Manifesto de 16 Markdown, quatro cabeçalhos carregados com PyYAML, nomes e descrições conferidos |
+| Instruções | VALIDAÇÃO ESTÁTICA | Escopos, sequência, referências e categorias de QA revisados |
+| Git local | APROVADO | Revisão dos arquivos novos e checagem de espaços pelo Git |
+| Jogo, scripts, importação, CI e exportações | NÃO EXECUTADO | Nenhum projeto criado ou fornecido localmente |
+| Medições Android | BLOQUEADO | Sem aparelho real disponível |
+
+Em próximas entradas informe revisão, comandos, critério, observações, status e link para defeitos ou logs sanitizados.
+
+## Consolidação para GitHub
+
+- APROVADO — os 16 arquivos recuperados coincidiram byte a byte com o ZIP original antes da atualização dos registros.
+- VALIDAÇÃO ESTÁTICA — a API do GitHub para wagnerromenass-cloud/Codex indicou lista de branches vazia e resposta 409 Git Repository is empty. Não havia workflows, instruções ou projeto anteriores no destino.
+- APROVADO — consulta headless de versão repetida com cache temporário. A versão permaneceu 4.7.2.stable.official.ed1daf0bf.
+- NÃO EXECUTADO — descoberta automática das Skills em uma sessão futura. A leitura direta está prevista no AGENTS.md.

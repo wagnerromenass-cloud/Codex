@@ -1,0 +1,24 @@
+# Estratégia de testes e CI/CD
+
+Para cada requisito registre cenário, resultado esperado, plataforma, revisão, comando, evidência e resultado observado. Inclua limites, erros e regressão de integrações. Use APROVADO para execução que atende ao critério, REPROVADO para falha observada, NÃO EXECUTADO para caso sem execução, BLOQUEADO para impedimento identificado e VALIDAÇÃO ESTÁTICA para inspeção sem executar o comportamento.
+
+## Com projeto disponível
+
+Confirme a versão e execute na pasta de project.godot. Defina SCRIPT como caminho de um script real. Confira opções em godot --help.
+
+```sh
+godot --headless --editor --import
+godot --headless --check-only --script "$SCRIPT"
+```
+
+Revise logs de importação, erros, avisos, caminhos e dependências. Repita a análise para scripts aplicáveis e rode o executor de testes adotado com limite de tempo. Teste abertura, transições, entradas, pausa e retorno quando pertinentes. Valide imagem, áudio, toque, periféricos e desempenho em execução gráfica. Reproduza falhas e repita o caso após a correção.
+
+## GitHub Actions futuro
+
+Não há workflows locais. Antes de configurar, audite os existentes no destino. Com autorização e projeto disponível, aproveite as verificações existentes.
+
+1. Em PR e push para a branch de integração, use permissões mínimas, runner controlado, actions fixadas por SHA e ferramentas com versões exatas e hashes verificados. Registre commit, versões e plataforma nos logs.
+2. Em checkout limpo, valide dependências, GDLint compatível, importação e scripts. Execute testes automatizados e headless. Faça o job falhar em erros de log confirmados, saída inválida ou timeout. Preserve logs sanitizados mesmo em falhas.
+3. Após aprovação dos testes, se autorizado, use matriz para APK de depuração e PC conforme presets reais. Instale templates da mesma versão. Use `godot --headless --export-debug "$PRESET" "$OUTPUT"` com diretório existente. Confira artefato, instalação e inicialização em cada alvo.
+4. Anexe logs, relatórios e binários permitidos com nome contendo plataforma, versão e SHA, checksum e retenção limitada. Isole assinatura em ambiente protegido com secrets, sem credenciais em PRs externos, caches, logs ou artefatos.
+5. Exija verificações aplicáveis e revisão antes de integrar. Registre testes manuais pendentes. Distribuição pública exige autorização separada.
