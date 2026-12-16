@@ -21,3 +21,12 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - VALIDAÇÃO ESTÁTICA — a API do GitHub para wagnerromenass-cloud/Codex indicou lista de branches vazia e resposta 409 Git Repository is empty. Não havia workflows, instruções ou projeto anteriores no destino.
 - APROVADO — consulta headless de versão repetida com cache temporário. A versão permaneceu 4.7.2.stable.official.ed1daf0bf.
 - NÃO EXECUTADO — descoberta automática das Skills em uma sessão futura. A leitura direta está prevista no AGENTS.md.
+
+## Ecos dos Colossos · Fase 1 sobre c948479
+
+- APROVADO — consulta de versão com cache temporário e godot4 --headless --version retornou 4.7.2.stable.official.ed1daf0bf.
+- APROVADO — leitura direta de AGENTS.md e quatro Skills. PyYAML validou nome e descrição de cada especialização.
+- APROVADO — D1 documental. Conferidos os 17 caminhos previstos, links relativos, estrutura das tabelas, IDs de recursos, fases e escopo do diff com git diff --cached --check.
+- VALIDAÇÃO ESTÁTICA — revisão do ciclo do MVP, contratos, riscos e critérios. Orientação anterior de Mobile ajustada para começar por Compatibility.
+- NÃO EXECUTADO — I1, V1, B1, C1, G1, S1, P1, X1, importação, CI e exportações. Não há jogo nesta fase.
+- BLOQUEADO — medições em Android real sem aparelho disponível. Nenhum valor de desempenho observado.

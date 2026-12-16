@@ -79,3 +79,9 @@ for name in ("game-architect", "godot-developer", "world-designer", "qa-tester")
     print(name, "OK")
 PY
 ```
+
+## Ecos dos Colossos · auditoria da Fase 1
+
+Base c948479 de wagnerromenass-cloud/Codex, sem project.godot, preset, código, assets ou workflows. Godot 4.7.2.stable.official.ed1daf0bf disponível, sem versão de projeto fixada. Git 2.56.1, Python 3.12.14 e runtime OpenJDK 21.0.13 confirmados. Continuam ausentes do PATH javac, sdkmanager, adb, gradle e gdlint. Sem Build Tools ou templates localizados.
+
+Antes de exportar, aplicar o provisionamento acima e registrar revisão exata de cada pacote, SO de PC, versão de templates e editor e hashes no workflow. Para builds que usam Gradle, conferir wrapper e compatibilidade do JDK. A falta de Gradle global isoladamente não impede usar um wrapper. Validar a instalação em ambiente limpo. Nenhum pacote foi instalado nesta fase.

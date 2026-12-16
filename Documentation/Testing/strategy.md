@@ -22,3 +22,19 @@ Não há workflows locais. Antes de configurar, audite os existentes no destino.
 3. Após aprovação dos testes, se autorizado, use matriz para APK de depuração e PC conforme presets reais. Instale templates da mesma versão. Use `godot --headless --export-debug "$PRESET" "$OUTPUT"` com diretório existente. Confira artefato, instalação e inicialização em cada alvo.
 4. Anexe logs, relatórios e binários permitidos com nome contendo plataforma, versão e SHA, checksum e retenção limitada. Isole assinatura em ambiente protegido com secrets, sem credenciais em PRs externos, caches, logs ou artefatos.
 5. Exija verificações aplicáveis e revisão antes de integrar. Registre testes manuais pendentes. Distribuição pública exige autorização separada.
+
+## Matriz de aceite · conceito 2.0
+
+| Caso | Método e estímulo | Resultado exigido |
+|---|---|---|
+| D1 | inspecionar diff, YAML, links, tabelas e escopo | 17 documentos previstos, nenhuma implementação |
+| I1 | testar teclado/mouse e três dedos, pausa, perda de foco e recortes | comandos independentes, câmera segura, nenhuma ação retida |
+| V1 | comparar capturas em movimento, cinza e qualidade reduzida, sem áudio | distinguir herói, pega, ameaça e núcleo, sem emendas |
+| B1 | simular contato duplicado, guarda insuficiente, esquiva e toque curto/longo | dano único, custo consistente, ataques distinguíveis e latência registrada |
+| C1 | executar [ensaio isolado](../Architecture/climbing-architecture.md) | verificar tolerância de pose, quedas e retomada antes de G1 |
+| G1 | perder primeira janela, romper placa, cair, voltar e vencer | estados em ordem, nova rota disponível e uma vitória |
+| S1 | repetir vitória, interromper gravação e corromper cópia atual | restaurar último estado válido, sem duplicar Eco |
+| P1 | repetir [percurso de desempenho](../Development/android-optimization.md) | registrar tempos, memória, temperatura e autonomia com limitações de coleta |
+| X1 | instalar APK e build PC em ambiente limpo, desligar rede e reiniciar | menu, ciclo completo e retomada offline funcionais |
+
+Para CI futura, separar validação e importação em checkout limpo, suíte headless de B1, C1, G1 e S1 com simulação controlada, exportações Android e PC e armazenamento dos artefatos por SHA. As partes visuais e de toque desses casos continuam manuais. I1, V1, P1 e X1 exigem evidência em hardware. Registrar modelo, versão do sistema, build, perfil e passos. Bloquear integração diante de regressão reproduzível nos casos obrigatórios da fase. Nenhum workflow ativado nesta etapa.

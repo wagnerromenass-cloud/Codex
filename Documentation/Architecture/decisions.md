@@ -9,3 +9,21 @@ O usuário definiu Godot 4 e GDScript para Android prioritário e PC. A versão 
 Um agente principal aplica quatro Skills locais por escopo. O estado persistente fica em [project-status.md](../Development/project-status.md), permitindo retomada mesmo sem descoberta automática ou paralelismo.
 
 Para novas decisões registre identificador, estado, contexto, alternativas, escolha, justificativa, riscos, consequências, validação e reversão. Marque decisões substituídas e aponte para a sucessora.
+
+## 003 · Requisitos aprovados do conceito 2.0
+
+O [GDD](GDD.md) fixa o corte de duas áreas, aventura lateral nativa 2D offline e escalada como diferencial. Android prioritário requer avaliar Compatibility primeiro em 1280 × 720. Metas de 60 e 30 FPS aguardam medições. A história continua proposta.
+
+## 004 · Propostas técnicas
+
+- Preferir grafo de pegas locais a superfícies livres. Permite ensaiar rotas e limitar custo, mas exige autoria e pode parecer rígido. Se falhar no protótipo, testar trechos contínuos entre marcadores antes de produzir o chefe.
+- Preferir composição local e sinais a serviços globais. Rever apenas se a troca de região duplicar estado persistente.
+- Propor um marco de evolução e gravação transacional para reduzir risco de perda ou duplicação. Ajustar o esquema antes de criar saves distribuídos.
+
+## Hipóteses a testar
+
+A pega por alternância libera o polegar para atacar. O aviso de carga preserva a resposta do ataque leve. A silhueta e o som permitem reconhecer o golpe mesmo com partículas reduzidas. Avaliar respectivamente em C1, B1 e V1 da [estratégia](../Testing/strategy.md).
+
+## Pendências
+
+Fixar versão exata do editor e plataformas de exportação PC antes de criar o projeto. Validar custos, janelas, câmera e rota antes do acabamento do Guardião. Aprovar fontes e licenças antes da integração artística. Nenhuma migração aprovada.

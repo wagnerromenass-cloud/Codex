@@ -1,0 +1,25 @@
+# Manifesto gráfico · MVP
+
+Propostas de produção. Caminhos relativos à futura pasta res://art/. Dimensões em pixels por quadro ou peça. Origem em coordenadas normalizadas a partir do canto superior esquerdo. Para conjuntos entre chaves, expandir um arquivo por nome. Quadros por clipe na ordem indicada. P0 indica leitura ou interação essencial, P1 indica acabamento previsto no MVP. Licença pendente impede distribuição.
+
+| ID | Caminho planejado | Descrição visual | Dimensões | Alfa | Animação | Quadros | Origem | Licença | Prioridade | Estado |
+|---|---|---|---|---|---|---|---|---|---|---|
+| H01 | hero/{idle,walk,run,jump}.png | aço escuro e capa rasgada | 384×320 | sim | folhas por clipe | 6/8/8/6 | 0.5,0.9 | pendente | P0 | planejado |
+| H02 | hero/{light,heavy,guard,dodge}.png | arco de espada e proteção | 512×320 | sim | quadros | 6/10/3/7 | 0.5,0.9 | pendente | P0 | planejado |
+| H03 | hero/{grab,climb,fall}.png | mãos e capa suspensa | 384×384 | sim | quadros | 3/8/4 | mão guia 0.6,0.2 | pendente | P0 | planejado |
+| H04 | hero/{hurt,death}.png | recuo e queda | 384×320 | sim | quadros | 3/8 | 0.5,0.9 | pendente | P1 | planejado |
+| E01 | enemy/{idle,advance,strike,hurt,death}.png | inimigo comum de silhueta curva | 320×320 | sim | quadros | 4/6/8/3/6 | 0.5,0.9 | pendente | P0 | planejado |
+| G01 | guardian/{torso,head,leg_l,leg_r}.png | pedra antiga com musgo | 1536×1536 | sim | articulação | 1 por peça | junta 0.5,0.2 | pendente | P0 | planejado |
+| G02 | guardian/{arm,forearm,hand}_{l,r}.png | braço segmentado com sulcos | 1024×1024 | sim | articulação | 1 por peça | junta 0.5,0.15 | pendente | P0 | planejado |
+| G03 | guardian/plate.png | placa intacta, fissurada e partida | 640×640 | sim | estados | 3 | 0.5,0.5 | pendente | P0 | planejado |
+| G04 | guardian/core.png | núcleo turquesa | 384×384 | sim | pulso | 6 | 0.5,0.5 | pendente | P0 | planejado |
+| G05 | guardian/grip.png | pega em arco dourado | 128×96 | sim | fixa | 1 | 0.5,0.5 | pendente | P0 | planejado |
+| W01 | world/{refuge,court}/sky.png | céu quente ou frio | 2560×1440 | não | estática | 1 | 0,0 | pendente | P1 | planejado |
+| W02 | world/{refuge,court}/{far,floor,near}.png | arcos, piso e fragmentos | 2048×1440 | sim | planos | 1 por plano | 0,0 | pendente | P0 | planejado |
+| W03 | world/refuge/repair.png | abertura restaurada | 768×768 | sim | troca | 1 | 0.5,1 | pendente | P1 | planejado |
+| F01 | fx/{slash,dust,wave}.png | corte, pó e onda de impacto | 384×256 | sim | quadros | 4/6/6 | 0.5,0.75 | pendente | P0 | planejado |
+| U01 | ui/actions.png | joystick, salto, ataque, defesa, esquiva, pega, pausa, interação | 160×160 | sim | atlas | 8 | 0.5,0.5 | pendente | P0 | planejado |
+| U02 | ui/{health,stamina,panel}.png | barras e painel de menu | 512×128 | sim | recorte | 1 por item | 0,0 | pendente | P0 | planejado |
+| U03 | ui/{echo,recovery}.png | Eco de Pedra e recurso de recuperação | 128×128 | sim | fixa | 1 por item | 0.5,0.5 | pendente | P1 | planejado |
+
+Fluxo por ID — planejado → revisão visual → direitos verificados → integrado → validado no aparelho. Registrar autor, fonte, termos, data, permissão de redistribuição e atribuição. Para IA externa registrar ferramenta, versão e termos de uso. Exportar atlas em linhas conforme limite do aparelho, sem assumir que toda a sequência cabe em uma linha. Nenhum arquivo gráfico ou placeholder entregue.
