@@ -1,0 +1,20 @@
+name: Publicar APK 0.3.0
+on:
+  push:
+    branches: [dist/android-0.3.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verificar e publicar APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '62174c01d674770e709dbdf6b9ab028a091a78587255697592e3036c49ff8fca  Ecos-Fase-3.apk' | sha256sum -c -
+          sha256sum -c Ecos-Fase-3.apk.sha256
+          gh release create v0.3.0-android Ecos-Fase-3.apk Ecos-Fase-3.apk.sha256 --target "$GITHUB_SHA" --prerelease --title 'Ecos dos Colossos 0.3.0 — Android ARM64' --notes 'Baixe Ecos-Fase-3.apk em Assets. Versão de teste da Fase 3 para Android 7 ou superior em ARM64. APK de depuração, sem validação em aparelho físico. Esta tag contém a distribuição do APK e a documentação da base, sem o código da Fase 3.'
