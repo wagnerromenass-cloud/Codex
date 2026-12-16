@@ -5,7 +5,7 @@ Fase 0 concluída em wagnerromenass-cloud/Codex. Fase 1 documental. Fases seguin
 | Fase e objetivo | Depende de | Tarefas | Risco e resposta | Aceite | Testes |
 |---|---|---|---|---|---|
 | 0 · Infraestrutura | destino confirmado | instalar instruções, Skills e documentação | perda de contexto, manter estado | 16 arquivos originais sincronizados | YAML e árvore Git |
-| 1 · Planejamento e GDD | 0 e conceito 2.0 | delimitar MVP, arte, arquitetura e ensaios | escopo excessivo, limitar a duas áreas | 17 documentos coerentes, sem implementação | D1 |
+| 1 · Planejamento e GDD | 0 e conceito 2.0 | delimitar MVP, arte, arquitetura e ensaios | escopo excessivo, limitar a duas áreas | 17 documentos centrais coerentes e REF01 verificada, sem implementação | D1 |
 | 2 · Fundação técnica | 1 e autorização | fixar editor, avaliar Compatibility, movimento, salto, câmera e toque | entradas presas, limpar por dedo | percurso técnico jogável nas duas plataformas | I1 |
 | 3 · Produção artística | 2 e direitos | aprovar guia, integrar folhas e planos, estudar pivôs | retrabalho, adiar rig final até C1 | poses legíveis e camadas sem costura | V1 |
 | 4 · Combate | 2–3 | vida, fôlego, dano, inimigo, defesa e ataques em incrementos | dano repetido, ID por golpe | vencer inimigo e sobreviver por esquiva | B1 |

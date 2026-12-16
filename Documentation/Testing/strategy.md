@@ -27,7 +27,7 @@ Não há workflows locais. Antes de configurar, audite os existentes no destino.
 
 | Caso | Método e estímulo | Resultado exigido |
 |---|---|---|
-| D1 | inspecionar diff, YAML, links, tabelas e escopo | 17 documentos previstos, nenhuma implementação |
+| D1 | inspecionar diff, YAML, links, tabelas e escopo | 17 documentos centrais, ficha e original REF01 com SHA-256 válido, nenhuma implementação |
 | I1 | testar teclado/mouse e três dedos, pausa, perda de foco e recortes | comandos independentes, câmera segura, nenhuma ação retida |
 | V1 | comparar capturas em movimento, cinza e qualidade reduzida, sem áudio | distinguir herói, pega, ameaça e núcleo, sem emendas |
 | B1 | simular contato duplicado, guarda insuficiente, esquiva e toque curto/longo | dano único, custo consistente, ataques distinguíveis e latência registrada |

@@ -34,5 +34,12 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 ## Item 19 · referência visual
 
 - VALIDAÇÃO ESTÁTICA — prancha REF01 inspecionada na conversa. Alinhados GDD, bíblia, prompts e manifesto com 18 grupos após inclusão de W04. O retrato substitui a orientação anterior de elmo.
-- BLOQUEADO — arquivo original indisponível para cópia e verificação de integridade. Ficha registrada na pasta de referência.
+- BLOQUEADO na revisão inicial — o arquivo ainda não estava disponível. Resolvido no fechamento abaixo.
 - NÃO EXECUTADO — capturas V1, medições P1, produção de recursos e integração. Indicadores da prancha são ilustrativos.
+
+## Fechamento da Fase 1 · REF01
+
+- APROVADO — ZIP verificado com unzip -t. Comparação byte a byte da entrada com a cópia via cmp e conferência de [SHA-256](../Development/art/reference/REF01.sha256). Decodificação integral em memória confirmou WebP de 1536 × 1024. Extensão .png mantida conforme recebida.
+- APROVADO — D1, links e tabelas da documentação, quatro cabeçalhos YAML, 18 grupos gráficos, 12 itens de backlog, dez fases e revisão de espaços no diff Git.
+- VALIDAÇÃO ESTÁTICA — a matriz conceitual orienta V1. O reparo W03 e os elementos W04 têm instruções próprias, separadas dos planos contínuos.
+- NÃO EXECUTADO — jogo, capturas reais, desempenho e exportações permanecem fora da Fase 1.

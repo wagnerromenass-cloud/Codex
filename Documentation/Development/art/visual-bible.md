@@ -1,6 +1,6 @@
 # Bíblia visual · Ecos dos Colossos 2.0
 
-A [prancha REF01](reference/README.md) é a referência principal. Fantasia sombria realista em alta definição, anatomia humana natural, câmera lateral cinematográfica e produção nativa 2D. O motivo original proposto é um arco de pedra interrompido por uma lacuna vertical. Repeti-lo nas marcas protetoras e no abrigo restaurado. Evitar ornamento fino onde a leitura depende de movimento.
+A [prancha original REF01](reference/REF01.png) é obrigatória em todas as fases de produção artística e nas revisões V1. Conferir [formato e integridade](reference/README.md) antes do uso. Fantasia sombria realista em alta definição, anatomia humana natural, câmera lateral cinematográfica e produção nativa 2D. O motivo original proposto é um arco de pedra interrompido por uma lacuna vertical. Repeti-lo nas marcas protetoras e no abrigo restaurado. Evitar ornamento fino onde a leitura depende de movimento.
 
 ## Cor e composição
 
