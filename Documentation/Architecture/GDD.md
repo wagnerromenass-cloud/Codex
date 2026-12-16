@@ -1,6 +1,6 @@
 # Ecos dos Colossos · GDD 2.0
 
-Ação e aventura 2D nativa, câmera lateral cinematográfica, fantasia sombria ilustrada em alta definição e semirrealista. Single-player offline em tela horizontal. Android prioritário (POCO F6 como referência) e PC. Godot 4, GDScript, sem dependência de modelos 3D.
+Ação e aventura 2D nativa, câmera lateral cinematográfica, fantasia sombria ilustrada em alta definição com aparência realista conforme a [referência oficial REF01](../Development/art/reference/README.md). Single-player offline em tela horizontal. Android prioritário (POCO F6 como referência) e PC. Godot 4, GDScript, sem dependência de modelos 3D.
 
 ## Experiência central
 
@@ -14,7 +14,7 @@ Blasphemous, Hollow Knight, Shadow of the Colossus e Dead Cells são referência
 
 ## História proposta, aberta a revisão
 
-Uma antiga civilização confiou a guarda de seus territórios aos Colossos. Uma força misteriosa os corrompeu e vários reinos ruíram. Um guerreiro de armadura escura, capa vermelha rasgada e espada medieval absorve os Ecos dos gigantes derrotados. Enquanto reconstrói seu refúgio, procura a origem da corrupção. A possibilidade de os Colossos também serem vítimas permanece em aberto.
+Uma antiga civilização confiou a guarda de seus territórios aos Colossos. Uma força misteriosa os corrompeu e vários reinos ruíram. Um guerreiro de cabelos escuros à mostra, armadura medieval escura, capa vermelha rasgada e espada medieval absorve os Ecos dos gigantes derrotados. Enquanto reconstrói seu refúgio, procura a origem da corrupção. A possibilidade de os Colossos também serem vítimas permanece em aberto.
 
 Proposta de narrativa ambiental para o Pátio — repetir a marca protetora de uma muralha no braço que a derrubou. A associação levanta a dúvida sem resolver o mistério.
 

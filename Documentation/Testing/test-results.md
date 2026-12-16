@@ -30,3 +30,9 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - VALIDAÇÃO ESTÁTICA — revisão do ciclo do MVP, contratos, riscos e critérios. Orientação anterior de Mobile ajustada para começar por Compatibility.
 - NÃO EXECUTADO — I1, V1, B1, C1, G1, S1, P1, X1, importação, CI e exportações. Não há jogo nesta fase.
 - BLOQUEADO — medições em Android real sem aparelho disponível. Nenhum valor de desempenho observado.
+
+## Item 19 · referência visual
+
+- VALIDAÇÃO ESTÁTICA — prancha REF01 inspecionada na conversa. Alinhados GDD, bíblia, prompts e manifesto com 18 grupos após inclusão de W04. O retrato substitui a orientação anterior de elmo.
+- BLOQUEADO — arquivo original indisponível para cópia e verificação de integridade. Ficha registrada na pasta de referência.
+- NÃO EXECUTADO — capturas V1, medições P1, produção de recursos e integração. Indicadores da prancha são ilustrativos.

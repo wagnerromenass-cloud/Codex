@@ -38,3 +38,9 @@ Não há workflows locais. Antes de configurar, audite os existentes no destino.
 | X1 | instalar APK e build PC em ambiente limpo, desligar rede e reiniciar | menu, ciclo completo e retomada offline funcionais |
 
 Para CI futura, separar validação e importação em checkout limpo, suíte headless de B1, C1, G1 e S1 com simulação controlada, exportações Android e PC e armazenamento dos artefatos por SHA. As partes visuais e de toque desses casos continuam manuais. I1, V1, P1 e X1 exigem evidência em hardware. Registrar modelo, versão do sistema, build, perfil e passos. Bloquear integração diante de regressão reproduzível nos casos obrigatórios da fase. Nenhum workflow ativado nesta etapa.
+
+## V1 · Comparação com a referência oficial
+
+Quando houver execução gráfica disponível, registrar capturas reais do jogo no PC e em Android, com e sem HUD. Incluir repouso, ciclo completo de corrida, salto e impacto, subida de plataforma, panorama do Pátio, punho apoiado e flexão máxima. Usar sequência de quadros para movimento. Anotar build, dispositivo, resolução, zoom e perfil. Se uma captura for impossível, registrar a limitação.
+
+Comparar lado a lado com a seção correspondente de [REF01](../Development/art/reference/README.md) pela [matriz visual](../Development/art/visual-bible.md). Identificar cada evidência como CONCEITO ou CAPTURA REAL. Para cada diferença registrar critério, arquivo e quadro, desvio observado, impacto, ajuste proposto e nova captura nas mesmas condições. Exemplo hipotético — se a capa ocultar a pega, ajustar a pose do tecido e repetir a transferência. Não extrair medições da prancha. Reservar desempenho ao ensaio P1 com instrumentação real.
