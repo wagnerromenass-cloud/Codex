@@ -1,0 +1,20 @@
+name: Publicar Capítulo 1 ARM64
+on:
+  push:
+    branches: [dist/android-0.4.0-capitulo-1]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verificar e publicar APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '1f6ddf98e886b4c2d6eb97684bbcc3f935b30595a4f40e9fef86f8ebe3bff381  Ecos-Capitulo-1.apk' | sha256sum -c -
+          sha256sum -c Ecos-Capitulo-1.apk.sha256
+          gh release create v0.4.0-capitulo-1 Ecos-Capitulo-1.apk Ecos-Capitulo-1.apk.sha256 --target "$GITHUB_SHA" --prerelease --title 'Ecos dos Colossos 0.4.0 • O Despertar das Ruínas — Android ARM64' --notes 'Baixe Ecos-Capitulo-1.apk em Assets. Capítulo 1, compilação 5. Seis áreas, salvamento local e combate contra a Sentinela das Ruínas. Atualiza o duelo da Fase 4. Teste para Android 7 ou superior em ARM64. APK de depuração, sem validação em aparelho físico. Esta tag contém a distribuição do APK e a documentação da base, sem o código da Fase 4.'
