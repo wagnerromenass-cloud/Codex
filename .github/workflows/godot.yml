@@ -41,6 +41,7 @@ jobs:
           curl -fsSL --retry 3 "$base/platform-36_r02.zip" -o api.zip
           echo '5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b  bt.zip' | sha256sum -c -
           echo '37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e  api.zip' | sha256sum -c -
+          mkdir -p sdk/build-tools sdk/platforms "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
           unzip -q bt.zip -d sdk/build-tools
           mv sdk/build-tools/android-16 sdk/build-tools/36.0.0
           unzip -q api.zip -d sdk/platforms
