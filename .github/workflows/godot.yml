@@ -36,7 +36,18 @@ jobs:
       - name: Android SDK, JDK e template de depuração
         working-directory: ${{ runner.temp }}
         run: |
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+          base=https://dl.google.com/android/repository
+          curl -fsSL --retry 3 "$base/build-tools_r36_linux.zip" -o bt.zip
+          curl -fsSL --retry 3 "$base/platform-36_r02.zip" -o api.zip
+          echo '5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b  bt.zip' | sha256sum -c -
+          echo '37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e  api.zip' | sha256sum -c -
+          unzip -q bt.zip -d sdk/build-tools
+          mv sdk/build-tools/android-16 sdk/build-tools/36.0.0
+          unzip -q api.zip -d sdk/platforms
+          curl -fsSL --retry 3 "$base/platform-tools-latest-linux.zip" -o pt.zip
+          echo '214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1  pt.zip' | sha256sum -c -
+          unzip -q pt.zip -d sdk
+          echo "ANDROID_HOME=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
           curl -fsSL --retry 3 https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.16%2B8/OpenJDK17U-jdk_x64_linux_hotspot_17.0.16_8.tar.gz -o jdk.tgz
           echo '166774efcf0f722f2ee18eba0039de2d685b350ee14d7b69e6f83437dafd2af1  jdk.tgz' | sha256sum -c -
           mkdir jdk
