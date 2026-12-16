@@ -1,6 +1,6 @@
-# Arquitetura 2D proposta · Ecos dos Colossos
+# Arquitetura 2D · Ecos dos Colossos
 
-Especificação futura. Ainda não existem cenas, plugins ou scripts. Agrupar cenas, recursos e scripts por funcionalidade. Extrair componentes compartilhados só quando reutilizados. Uma raiz de sessão compõe os módulos e injeta referências locais. Sem barramento global ou Autoload obrigatório. Comandos diretos solicitam ações, sinais notificam fatos já ocorridos.
+Os contratos abaixo descrevem o alvo do MVP. A seção Fase 2 delimita o que já funciona. Agrupar cenas, recursos e scripts por funcionalidade. Extrair componentes compartilhados só quando reutilizados. Uma raiz de sessão compõe os módulos e injeta referências locais. Sem barramento global ou Autoload obrigatório. Comandos diretos solicitam ações, sinais notificam fatos já ocorridos.
 
 ## Contratos e testes de integração
 
@@ -46,3 +46,15 @@ Registro com versão, região segura, checkpoint, IDs de chefes vencidos, Ecos c
 Proposta de ataque — iniciar preparação ao pressionar, confirmar leve ao soltar antes do limiar e sinalizar carga pesada ao cruzá-lo. Testar latência antes de fixar. Reservar vínculos futuros de gamepad nas mesmas ações.
 
 Capturar cada dedo por índice até soltura ou cancelamento, sem transferir ações ao deslizar entre botões. Limpar entradas na perda de foco e pausa. Separar toque de mouse emulado para evitar duplicação. Ancorar HUD e botões à área segura, testar 16:9, 20:9 e 4:3 com recortes e três dedos. Preservar altura lógica e ajustar câmera para não esconder o aviso de impacto.
+
+## Fase 2 · fundação executável
+
+O projeto está em [game](../../game/project.godot), separado das instruções e de REF01 para manter documentação e matriz conceitual fora do APK. A raiz provisória [course.tscn](../../game/lab/course.tscn) compõe cinco responsabilidades sem Autoload.
+
+- lab/course.gd gera colisões estáticas, superfícies unidirecionais, limites e retorno após queda. lab/backdrop.gd desloca o fundo por fração da posição da câmera. Ambos são PLACEHOLDER.
+- player/player.tscn encapsula CharacterBody2D e cápsula com origem nos pés. player.gd consome InputMap no passo físico de 60 Hz. Caminhada e corrida a 225 e 415 px/s, salto inicial de 730 px/s para cima, gravidade 1750 px/s². Tolerância após borda de 100 ms e intenção antecipada por 140 ms. A subida às plataformas acontece por salto e pouso. Sem agarrar bordas.
+- player/visual.gd recebe estado, orientação e velocidade. Não decide colisões. O filho Frames aceita SpriteFrames no lugar do desenho PLACEHOLDER.
+- lab/camera.gd aplica limites de 5120 px de largura, antecipação de até 112 px, suavização da Camera2D e zoom configurável. A altura acompanha o salto com amortecimento. O retorno reposiciona a câmera.
+- ui/controls.gd usa CanvasLayer e área segura. Um dedo controla direção e corrida a partir de 55 px de deslocamento lógico, outro salta. Teclado usa A/D ou setas, Shift, Espaço e Esc. A pausa libera ações, permite retomar, reiniciar, alternar 30/60 FPS e diagnóstico. Painel com FPS, delta do quadro, memória estática quando disponível, nós e chamadas de desenho. Sem estimativas de GPU ou temperatura.
+
+No percurso, correr para a direita, saltar os degraus e atravessar os dois vãos correndo. As bandeiras indicam bordas. Passar pela área entre x=2550 e 3100 no chão ativa retorno no segundo trecho. Reiniciar pelo menu volta ao início.

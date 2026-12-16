@@ -3,9 +3,9 @@
 | Situação | Impacto e encaminhamento |
 | --- | --- |
 | Cache padrão do Fontconfig sem escrita | Avisos ao consultar Godot. Cache temporário gravável eliminou avisos na segunda verificação |
-| Ferramentas Android, templates e aparelho indisponíveis | Exportação e medições reais pendentes. Seguir [ambiente](../Development/environment.md) após definir versão |
+| Android físico indisponível | SDK e template provisionados temporariamente. Instalação, toque real e medições no POCO F6 continuam pendentes |
 
-Não há código de jogo avaliado. Para novos defeitos registre revisão, gravidade, plataforma, reprodução, esperado, observado, evidência, responsável pela correção e resultado da regressão.
+O registro inicial antecede o código da Fase 2. Para novos defeitos registre revisão, gravidade, plataforma, reprodução, esperado, observado, evidência, responsável pela correção e resultado da regressão.
 
 ## Fase 1 · riscos em aberto, sem defeitos de execução observados
 
@@ -19,3 +19,10 @@ Não há código de jogo avaliado. Para novos defeitos registre revisão, gravid
 | Ferramentas e dispositivos ausentes | exportação e desempenho sem evidência | provisionar conforme environment.md e reservar POCO F6 e aparelho intermediário |
 
 As quatro Skills não apareceram no catálogo automático desta sessão. Leitura direta concluída. Não há motivo para migrar a Godot nesta fase.
+
+## Fase 2 · limites de aceite
+
+- Captura Linux via Mesa llvmpipe com controles de toque ativados para inspeção. O display virtual não suporta alterar V-Sync. Não extrapolar desempenho para celular.
+- Android sem aparelho conectado. O ADB não encontrou daemon local durante a exportação. A verificação do pacote é independente da instalação. Confirmar recortes de tela, latência, gesto de pausa e perda de foco no POCO F6.
+- Desenhos técnicos PLACEHOLDER simplificam anatomia, pedra, vegetação e tecido. Não atingem V1. A subida por salto não inclui animação de apoiar as mãos. Ajustar escala e pivôs na Fase 3 se autorizada.
+- Não misturar APKs de fontes de depuração diferentes em uma atualização. Se houver conflito de assinatura, desinstalar apenas a versão de teste anterior do mesmo pacote, ciente de que os dados locais serão apagados.

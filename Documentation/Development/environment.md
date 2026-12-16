@@ -1,5 +1,7 @@
 # Ambiente reproduzível
 
+> Para a versão executável, use a seção Fase 2 ao final. Os inventários iniciais são históricos.
+
 ## Auditoria local inicial
 
 Debian GNU/Linux 13 trixie, x86_64, nuvem temporária. /workspace não era um checkout. As pastas reservadas .git e .agents da raiz estavam vazias e somente para leitura. Não havia arquivos de projeto, AGENTS.md, instruções Claude, workflows ou alterações de usuário visíveis. O destino confirmado wagnerromenass-cloud/Codex estava vazio na auditoria inicial, com branch padrão main.
@@ -55,7 +57,7 @@ Instale o .tpz correspondente pelo gerenciador de templates da Godot. Para Andro
 Em uma pasta livre, execute os dois primeiros comandos apenas se faltar o checkout. Se o Codex já abriu o repositório, comece pela conferência do remoto. Preserve a branch ativa e o trabalho local.
 
 ```sh
-git clone --branch main https://github.com/wagnerromenass-cloud/Codex.git
+git clone --branch development/ecos-fase-2 https://github.com/wagnerromenass-cloud/Codex.git
 cd Codex
 git remote get-url origin
 git status --short --branch
@@ -85,3 +87,29 @@ PY
 Base c948479 de wagnerromenass-cloud/Codex, sem project.godot, preset, código, assets ou workflows. Godot 4.7.2.stable.official.ed1daf0bf disponível, sem versão de projeto fixada. Git 2.56.1, Python 3.12.14 e runtime OpenJDK 21.0.13 confirmados. Continuam ausentes do PATH javac, sdkmanager, adb, gradle e gdlint. Sem Build Tools ou templates localizados.
 
 Antes de exportar, aplicar o provisionamento acima e registrar revisão exata de cada pacote, SO de PC, versão de templates e editor e hashes no workflow. Para builds que usam Gradle, conferir wrapper e compatibilidade do JDK. A falta de Gradle global isoladamente não impede usar um wrapper. Validar a instalação em ambiente limpo. Nenhum pacote foi instalado nesta fase.
+
+## Fase 2 · execução e exportação reproduzíveis
+
+Na raiz de development/ecos-fase-2 usar Godot 4.7.2.stable.official.ed1daf0bf. Abrir game/project.godot no editor ou executar `godot --path game`. O código do jogo fica isolado de Documentation. Não há dependências de plugins.
+
+Em Linux x86_64 seguir os downloads e hashes do [workflow](../../.github/workflows/godot.yml) em diretório temporário. Utilizar editor oficial no PATH, Temurin 17.0.16+8, plataforma Android 36 r2, Build Tools 36.0.0, Platform Tools 37.0.3 e template android_debug.apk da Godot 4.7.2. A URL de Platform Tools é móvel. O workflow rejeita alterações de hash. Se mudar, verificar revisão e origem oficial antes de atualizar o hash. Nenhuma chave de publicação é necessária.
+
+```sh
+# Defina JAVA_HOME e ANDROID_HOME para as raízes do JDK e do SDK provisionados.
+export PATH="$JAVA_HOME/bin:$PATH"
+export XDG_CONFIG_HOME="$PWD/.ci-local/config"
+export XDG_DATA_HOME="$PWD/.ci-local/data"
+export XDG_CACHE_HOME="$PWD/.ci-local/cache"
+mkdir -p "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
+# TEMPLATE_TPZ indica o arquivo oficial já verificado.
+unzip -jo "${TEMPLATE_TPZ:?}" templates/android_debug.apk -d "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
+bash ci/check.sh
+bash ci/android.sh
+(cd build && sha256sum -c Ecos.apk.sha256)
+```
+
+O editor precisa de sockets locais. O primeiro script importa e testa. O segundo ajusta apenas o perfil temporário do editor, exporta e verifica o APK. Preservar a chave temporária fora do repositório para atualizar a mesma instalação de depuração. O CI usa perfil efêmero e publica o APK por 14 dias e logs por 7 dias.
+
+### Instalação de teste
+
+Transferir Ecos.apk para Android ARM64 (API 24 ou superior). Conferir a origem e o SHA-256 da compilação escolhida. Abrir pelo gerenciador de arquivos e, caso necessário, permitir instalação apenas para essa fonte e revogar depois. Alternativa com aparelho de desenvolvimento autorizado — `adb install -r build/Ecos.apk`. O pacote com.wagnerromenass.ecos.fase2 abre diretamente o percurso e dispensa rede.

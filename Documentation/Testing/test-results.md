@@ -43,3 +43,14 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - APROVADO — D1, links e tabelas da documentação, quatro cabeçalhos YAML, 18 grupos gráficos, 12 itens de backlog, dez fases e revisão de espaços no diff Git.
 - VALIDAÇÃO ESTÁTICA — a matriz conceitual orienta V1. O reparo W03 e os elementos W04 têm instruções próprias, separadas dos planos contínuos.
 - NÃO EXECUTADO — jogo, capturas reais, desempenho e exportações permanecem fora da Fase 1.
+
+## Fase 2 · APK técnico 0.2.0
+
+- APROVADO — SHA-256 de REF01, integração fast-forward de 2991446, editor 4.7.2 oficial, verificação SHA-512 dos templates e importação limpa após correções.
+- APROVADO — ci/check.sh verificou sete scripts com --check-only, inicialização por 60 quadros e game/tests/smoke.gd. Foram 32 verificações por execução, zero falhas tanto a 30 como a 60 quadros simulados por segundo. Isso não mede FPS do aparelho.
+- I1 automatizado — correspondência de teclas, piso, aceleração, caminhada, corrida, frenagem, salto, gravidade, direção aérea, buffer, tolerância de borda, plataforma unidirecional, obstáculo, dois retornos após queda, toque sintético simultâneo, soltura independente, foco, pausa, diagnóstico, limite de FPS, antecipação e limites da câmera. Verificados viewports lógicos 1280×720, 1600×720 e 1280×960.
+- CORREÇÕES — removida chamada de entrada indisponível, protegido SpriteFrames vazio, corrigidos recuo e tipo no desenho do piso. A janela headless de 64×64 exigiu definir resolução antes de injetar toques. Ativados ETC2/ASTC, ícone provisório e Build Tools 36 para exportação.
+- APROVADO — ci/android.sh produziu localmente Ecos.apk de 28305113 bytes, SHA-256 618af7eb58ae8d37e7226065bd49505bcb22a9a8fc6bb7818adaff5b3c39ea26. apksigner confirmou v2 e v3. aapt confirmou apenas arm64-v8a, API mínima 24, alvo 36 e orientação horizontal.
+- VALIDAÇÃO ESTÁTICA — captura do jogo em execução gráfica Linux, Compatibility, 1280×720 com HUD móvel ativado. Arcos, capa vermelha e posições dos controles seguem a composição de REF01. Materiais e anatomia são provisórios.
+- NÃO EXECUTADO — instalação em dispositivo, teste de toque físico, medição térmica, consumo e desempenho real. Não declarar M01 aceito no POCO F6 antes dessa etapa.
+- CI — execução 49717997369 falhou por sdkmanager ausente do PATH e 49718139005 por diretório pai ausente. Após baixar pacotes oficiais com hashes e criar diretórios, a [execução 49718249583](https://github.com/wagnerromenass-cloud/Codex/actions/runs/49718249583) passou no commit e743d7f. [APK de CI e checksum próprio](https://github.com/wagnerromenass-cloud/Codex/actions/runs/49718249583/artifacts/16962749735) e [logs](https://github.com/wagnerromenass-cloud/Codex/actions/runs/49718249583/artifacts/16962864231). A assinatura efêmera da CI pode diferir da local.

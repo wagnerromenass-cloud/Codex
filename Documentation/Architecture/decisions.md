@@ -26,4 +26,10 @@ A pega por alternância libera o polegar para atacar. O aviso de carga preserva 
 
 ## Pendências
 
-Fixar versão exata do editor e plataformas de exportação PC antes de criar o projeto. Validar custos, janelas, câmera e rota antes do acabamento do Guardião. Aprovar fontes e licenças antes da integração artística. Nenhuma migração aprovada.
+Editor fixado na decisão 005. Definir alvos de exportação PC antes da distribuição. Validar custos, janelas, câmera e rota antes do acabamento do Guardião. Aprovar fontes e licenças antes da integração artística. Nenhuma migração aprovada.
+
+## 005 · Fundação da Fase 2 — adotada
+
+Godot 4.7.2 estável oficial e template de depuração da mesma revisão disponível. Nenhuma migração. O projeto usa Compatibility, ETC2/ASTC habilitado para exportação, 1280 × 720 horizontais com expansão e física independente do limite de renderização. Camadas 1, 2 e 3 representam terreno, personagem e plataformas. Preferir enumeração de estados visuais por nome ao custo de um sistema de estados complexo neste percurso.
+
+APK de teste ARM64, exportação padrão sem Gradle personalizado. A assinatura de depuração pode mudar entre builds. Uso de produção e distribuição em loja continuam fora de escopo. Para reverter a fundação, a main foi mantida no fechamento documental 2991446 durante esta fase.

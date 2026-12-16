@@ -13,9 +13,9 @@ godot --headless --check-only --script "$SCRIPT"
 
 Revise logs de importação, erros, avisos, caminhos e dependências. Repita a análise para scripts aplicáveis e rode o executor de testes adotado com limite de tempo. Teste abertura, transições, entradas, pausa e retorno quando pertinentes. Valide imagem, áudio, toque, periféricos e desempenho em execução gráfica. Reproduza falhas e repita o caso após a correção.
 
-## GitHub Actions futuro
+## GitHub Actions · alvo do MVP
 
-Não há workflows locais. Antes de configurar, audite os existentes no destino. Com autorização e projeto disponível, aproveite as verificações existentes.
+A Fase 2 cobre importação, GDScript, inicialização, I1 automatizado e APK no workflow godot.yml. Os demais itens são plano futuro.
 
 1. Em PR e push para a branch de integração, use permissões mínimas, runner controlado, actions fixadas por SHA e ferramentas com versões exatas e hashes verificados. Registre commit, versões e plataforma nos logs.
 2. Em checkout limpo, valide dependências, GDLint compatível, importação e scripts. Execute testes automatizados e headless. Faça o job falhar em erros de log confirmados, saída inválida ou timeout. Preserve logs sanitizados mesmo em falhas.

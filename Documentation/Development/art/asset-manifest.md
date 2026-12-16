@@ -30,3 +30,9 @@ Fluxo por ID — planejado → revisão visual → direitos verificados → inte
 A [imagem original REF01](reference/REF01.png) está arquivada e orienta obrigatoriamente todos os 18 grupos planejados. É referência conceitual fora do inventário jogável. Consultar a ficha vinculada acima para formato, origem e SHA-256. H01–H04 devem ser revisados contra o retrato, as cinco poses de ação e a vista traseira de controle. W01–W04 reproduzem a profundidade e o contraste térmico da faixa inferior. G01–G05 seguem a monumentalidade da silhueta distante, preservando o desenho próprio do Guardião. U01–U03 excluem telemetria ilustrativa.
 
 Para W04 usar pivô superior central no estandarte (0.5,0) e base central no braseiro (0.5,1). Se aprovadas em ensaio, gerar variantes de normais com sufixo _normal para pedra e metal, idênticas em dimensões, recorte, ordem e pivôs ao PNG correspondente.
+
+## Integração futura sobre o PLACEHOLDER da Fase 2
+
+Consultar [REF01](reference/REF01.png) obrigatoriamente. Provisórios em game/ — player/visual.gd (silhueta articulada), lab/backdrop.gd (arcos, torres e montanhas), lab/course.gd (piso e bandeiras), ui/controls.gd (interface) e lab/icon_placeholder.svg. Fora dos 18 grupos finais. Nenhum recorte de REF01 é usado na execução.
+
+No futuro, preparar res://art/hero/{idle,walk,run,jump,fall,land,mantle}.png pelos grupos H01, H03 e H04. Montar res://art/hero/hero_frames.tres com clipes homônimos. Associar ao filho Visual/Frames de player/player.tscn. Compensar o pivô de cada folha para manter os pés na origem, preservando alinhamento da mão na subida. O adaptador atual exibe o desenho provisório quando falta um clipe. Antes da integração final, manter land até o término do impacto e tratar mantle apenas quando existir transição de borda. Não alterar a cápsula para acompanhar a capa.

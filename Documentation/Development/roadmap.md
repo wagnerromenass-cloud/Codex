@@ -1,6 +1,6 @@
 # Roadmap · Ecos dos Colossos
 
-Fase 0 concluída em wagnerromenass-cloud/Codex. Fase 1 documental. Fases seguintes dependem de autorização. Cada saída abaixo exige evidência nos [resultados](../Testing/test-results.md).
+Fase 0 concluída em wagnerromenass-cloud/Codex. Fase 1 integrada na main. Fase 2 implementada em development/ecos-fase-2, aguardando teste físico. Fases seguintes dependem de autorização. Cada saída abaixo exige evidência nos [resultados](../Testing/test-results.md).
 
 | Fase e objetivo | Depende de | Tarefas | Risco e resposta | Aceite | Testes |
 |---|---|---|---|---|---|

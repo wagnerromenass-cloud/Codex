@@ -1,6 +1,6 @@
 # Backlog do MVP
 
-Ordem proposta de execução. Todos pendentes. P0 bloqueia o ciclo principal. P1 completa a apresentação do MVP antes da distribuição.
+Ordem proposta de execução. M01 implementado e validado em simulação. Aceite em Android físico pendente. M02–M12 aguardam fases posteriores. O APK técnico não representa a entrega M12. P0 bloqueia o ciclo principal. P1 completa a apresentação do MVP antes da distribuição.
 
 | ID | Fase | Prioridade | Entrega | Pré-requisito | Aceite observável |
 |---|---|---|---|---|---|
