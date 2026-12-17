@@ -1,7 +1,7 @@
 name: Ecos Android
 on:
   push:
-    branches: [main, development/ecos-fase-2]
+    branches: [main, development/ecos-fase-2, development/ecos-fase-3, development/ecos-fase-4, development/ecos-fase-4-capitulo-1, fix/ecos-0.4.1, development/ecos-0.4.2]
     paths: ['game/**', 'ci/**', '.github/workflows/godot.yml']
   pull_request:
     paths: ['game/**', 'ci/**', '.github/workflows/godot.yml']

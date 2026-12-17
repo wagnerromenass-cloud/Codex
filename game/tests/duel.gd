@@ -1,0 +1,142 @@
+extends SceneTree
+
+var world
+var duel
+var hero
+var foe
+var hud
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run_checks")
+
+func check(result: bool, label: String) -> void:
+	checks += 1
+	if not result:
+		failures += 1
+		printerr("FAIL ",label)
+
+func steps(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func tap() -> void:
+	Input.action_press("attack")
+	await steps(2)
+	Input.action_release("attack")
+	await steps(2)
+
+func setup_fight() -> void:
+	world.restart_duel()
+	await steps(12)
+	foe.position.x = hero.position.x+77
+
+func touch(id: int, key: String, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = id
+	event.position = hud.actions[key]
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func run_checks() -> void:
+	root.size = Vector2i(1280,720)
+	world = load("res://lab/course.tscn").instantiate()
+	root.add_child(world)
+	hero = world.get_node("Player")
+	duel = world.get_node("Duel")
+	foe = duel.foe
+	hud = world.get_node("HUD")
+	await setup_fight()
+	await steps(8)
+	check(foe.phase=="windup" and duel.stats.hp==100,"warning")
+	await steps(44)
+	check(duel.stats.hp==74 and foe.phase=="rest","one strike")
+	await setup_fight()
+	await tap()
+	await steps(10)
+	check(foe.stats.hp==79 and duel.stats.stamina==87,"light once")
+	await tap()
+	await steps(14)
+	check(foe.stats.hp==50 and duel.stats.stamina==72,"follow")
+	await setup_fight()
+	Input.action_press("attack")
+	await steps(36)
+	check(foe.stats.hp==54 and duel.stats.stamina==68,"charged")
+	await steps(37)
+	check(foe.stats.hp==54,"no auto repeat")
+	Input.action_release("attack")
+	await setup_fight()
+	touch(2,"guard",true)
+	await steps(45)
+	check(duel.stats.hp==97 and duel.stats.stamina==78,"guard touch")
+	duel.receive(1)
+	check(duel.stats.hp==71 and duel.action=="hurt","rear hit")
+	touch(2,"guard",false)
+	await setup_fight()
+	duel.stats.stamina=7
+	Input.action_press("guard")
+	await steps(45)
+	check(duel.stats.hp==74 and duel.stats.stamina==0,"guard break")
+	Input.action_release("guard")
+	await setup_fight()
+	duel.stats.stamina=5
+	await tap()
+	check(duel.action=="free" and foe.stats.hp==100,"insufficient")
+	await steps(8)
+	check(duel.stats.stamina>5,"regen")
+	await setup_fight()
+	touch(3,"dodge",true)
+	await steps(3)
+	touch(3,"dodge",false)
+	duel.receive(-1)
+	check(duel.stats.hp==100 and hero.position.x>340 and duel.stats.stamina==76,"dodge")
+	await steps(14)
+	duel.receive(-1)
+	check(duel.stats.hp==74,"end invulnerability")
+	await setup_fight()
+	touch(4,"attack",true)
+	await steps(4)
+	check(duel.action=="charge","touch charge")
+	hud.toggle_pause()
+	check(duel.action=="free" and not Input.is_action_pressed("attack"),"cancel pause")
+	hud.toggle_pause()
+	await steps(3)
+	check(foe.stats.hp==100,"no ghost attack")
+	await setup_fight()
+	foe.stats.hp=15
+	await tap()
+	await steps(20)
+	check(foe.phase=="dead" and foe.stats.hp==0,"kill")
+	await steps(90)
+	check(duel.stats.hp==100 and foe.phase=="dead","no posthumous hit")
+	await setup_fight()
+	duel.stats.hp=1
+	await steps(45)
+	check(duel.action=="dead" and duel.stats.hp==0,"death")
+	await steps(88)
+	check(duel.stats.hp==100 and foe.stats.hp==100 and hero.position.x==340,"retry")
+	foe.position.x = 790
+	await tap()
+	await steps(12)
+	check(foe.stats.hp==100,"out of range")
+	await setup_fight()
+	touch(4,"attack",true)
+	await steps(2)
+	touch(4,"attack",false)
+	await steps(10)
+	check(foe.stats.hp==79,"touch attack")
+	await setup_fight()
+	hero.facing=-1
+	await tap()
+	await steps(12)
+	check(foe.stats.hp==100,"behind player")
+	await setup_fight()
+	duel.stats.stamina=9
+	Input.action_press("dodge")
+	await steps(3)
+	Input.action_release("dodge")
+	check(duel.action=="free","dodge denied")
+	print("COMBAT ",checks," FAILURES ",failures)
+	quit(int(failures>0))

@@ -1,0 +1,180 @@
+extends Node2D
+
+const START := Vector2(790,560)
+const TITLES := ["Soldado Corrompido","Arqueiro das Ruínas","Sentinela das Ruínas"]
+enum {SOLDIER, ARCHER, BOSS}
+var stats := preload("res://combat/vitals.gd").new()
+var pose := preload("res://combat/pose.gd").new()
+var blade := preload("res://combat/hitbox.gd").new()
+var body := preload("res://combat/hurtbox.gd").new()
+var footsteps := 0.0
+var phase := "idle"
+var age := 0.0
+var facing := -1
+var flash := 0.0
+var kind := SOLDIER
+var lane := Vector2(50,1500)
+var patrol := false
+var heavy := false
+var warning := 0.65
+var reach := 112
+var arrow := Vector2.ZERO
+var flight := Vector2.ZERO
+
+func _ready() -> void:
+	add_child(pose)
+	reset()
+
+func reset() -> void:
+	deploy(SOLDIER,START,Vector2(50,1500))
+	patrol = false
+
+func deploy(role: int, at: Vector2, limits: Vector2) -> void:
+	kind = role
+	position = at
+	lane = limits
+	patrol = true
+	stats.maximum = [100,76,380][role]
+	stats.reset()
+	facing = -1
+	flash = 0
+	heavy = false
+	flight = Vector2.ZERO
+	change("idle")
+	show()
+	display(8)
+
+func change(next: String) -> void:
+	age = 0
+	phase = next
+	blade.reset()
+
+func hit(amount: int, direction: int) -> int:
+	if kind == BOSS and phase in ["idle","windup"] and direction == -facing and amount < 40:
+		amount = ceili(amount*0.22)
+	stats.damage(amount)
+	flash = 0.11
+	if kind != BOSS:
+		position.x = clampf(position.x+direction*10,lane.x,lane.y)
+	if stats.hp == 0:
+		change("dead")
+		flight = Vector2.ZERO
+	elif (kind != BOSS and (amount >= 40 or phase == "idle")) or amount >= 58:
+		change("hurt")
+	return amount
+
+func advance(dt: float, hero: CharacterBody2D, duel) -> void:
+	if not visible:
+		return
+	age += dt
+	flash = maxf(0,flash-dt)
+	var aim := hero.position-position
+	var distance := absf(aim.x)
+	if distance > 930 and phase == "idle" and flight == Vector2.ZERO:
+		return
+	if flight != Vector2.ZERO:
+		arrow += flight*dt
+		if duel.body.overlaps(hero.position,Rect2(arrow-Vector2(6,4),Vector2(12,8))):
+			duel.receive(int(signf(flight.x)),18)
+			flight = Vector2.ZERO
+		elif arrow.distance_to(position)>990 or arrow.y>position.y:
+			flight = Vector2.ZERO
+	var frame := 8
+	match phase:
+		"idle":
+			var stride := 0.0
+			if (patrol and hero.position.x<500 and lane.x<1200) or distance > (660 if kind==ARCHER else 390):
+				if patrol:
+					if position.x <= lane.x or position.x >= lane.y:
+						facing = 1 if position.x <= lane.x else -1
+					stride = facing*38
+			else:
+				if distance > 1:
+					facing = int(signf(aim.x))
+				if kind == ARCHER:
+					if distance < 185 and position.x-facing*15 > lane.x and position.x-facing*15 < lane.y:
+						stride = -facing*98
+					elif distance >= 5:
+						warning = 0.87
+						change("windup")
+				elif aim.y < -75:
+					# O jogador está no alto. Recuar para observar a borda sem colar na coluna.
+					var side := signf(-aim.x)
+					if side==0 or hero.position.x+side*145<lane.x or hero.position.x+side*145>lane.y:
+						side = 1.0 if hero.position.x<(lane.x+lane.y)*0.5 else -1.0
+					var lookout := clampf(hero.position.x+side*145,lane.x,lane.y)
+					stride = clampf((lookout-position.x)*6,-116,116)
+				elif distance <= (122 if kind==BOSS else 88) and absf(aim.y)<75:
+					heavy = kind==BOSS and not heavy
+					warning = (1.08 if heavy else 0.54) if kind==BOSS else 0.65
+					reach = (202 if heavy else 144) if kind==BOSS else 112
+					change("windup")
+				elif distance > 72:
+					stride = facing*(84 if kind==BOSS else 104)
+			if absf(stride)>0.5:
+				var prev_x := position.x
+				position.x = clampf(position.x+stride*dt,lane.x,lane.y)
+				footsteps += absf(position.x-prev_x)
+				frame = 8 + int(footsteps/33.0)%2
+		"windup":
+			frame = 10 if age>warning*0.22 else 9
+			if age >= warning:
+				change("strike")
+				duel.audio.play("swing")
+				if kind == ARCHER:
+					arrow = position+Vector2(30*facing,-82)
+					flight = Vector2(facing,clampf((aim.y+15)/maxf(distance,40),-0.65,0.65)).normalized()*485
+				elif heavy:
+					duel.land(position+Vector2(facing*reach*0.7,0))
+		"strike":
+			frame = 11
+			if kind != ARCHER and blade.strike(position,facing,reach,hero.position,duel.body):
+				duel.receive(facing,40 if heavy else 26)
+			if age >= 0.15:
+				change("rest")
+		"rest":
+			if age<0.16 and kind==SOLDIER:
+				frame = 12
+			if age >= (1.37 if heavy or kind==ARCHER else 0.85):
+				change("idle")
+		"hurt":
+			frame = 13 if age < 0.13 else 12
+			if age >= 0.32:
+				change("rest")
+		"dead":
+			frame = 14 if age < 0.32 else 15
+	display(frame)
+	pose.modulate = Color(1.55,0.61,0.48) if flash > 0 and duel.fx else Color.WHITE
+	queue_redraw()
+
+func display(frame: int) -> void:
+	if kind == SOLDIER:
+		pose.show_pose(frame,facing)
+	elif kind == ARCHER:
+		pose.show_watch([0,1,2+mini(2,int(age*4)),5,0,6,6,7][frame-8],facing)
+	else:
+		if phase == "rest":
+			frame = 13 if heavy else 12
+		elif phase == "windup":
+			frame = 11 if heavy else 10
+		elif phase == "strike":
+			frame = 13 if heavy else 12
+		elif phase == "hurt":
+			frame = 14
+		pose.show_watch(frame,facing)
+
+func _draw() -> void:
+	if phase == "dead":
+		return
+	if flight != Vector2.ZERO:
+		var tip := arrow-position
+		draw_line(tip,tip-flight*0.16,Color("ff9e4d"),4,true)
+		draw_line(tip,tip-flight*0.075,Color.WHITE,3,true)
+	if heavy and phase == "strike":
+		var alpha := clampf(1-age/0.16,0,1)
+		for i in 6:
+			var base := Vector2(facing*(60+i*26),-2)
+			draw_line(base,base+Vector2(facing*14,-(64-i*6)*alpha),Color(1,0.62,0.34,alpha),7,true)
+	# A identificação e a vida ficam na interface, acima da área jogável.
+	if phase=="windup" and kind!=ARCHER:
+		draw_rect(Rect2(minf(0,facing*reach),-6,reach,4),Color("f59b46"))

@@ -10,11 +10,15 @@ run_godot() {
 }
 godot --version | grep -F '4.7.2.stable.official.ed1daf0bf'
 run_godot import --import
-for script in lab/*.gd player/*.gd ui/*.gd tests/*.gd; do
+for script in combat/*.gd lab/*.gd player/*.gd ui/*.gd tests/*.gd; do
     run_godot "check-$(basename "$script")" --check-only --script "$script"
 done
 run_godot startup --quit-after 60
 for fps in 30 60; do
     run_godot "tests-$fps" --fixed-fps "$fps" --script tests/smoke.gd --quit-after 900
     grep -E '^CHECKS [1-9][0-9]* FAILURES 0$' "../build/tests-$fps.log"
+    run_godot "duel-$fps" --fixed-fps "$fps" --script tests/duel.gd --quit-after 1500
+    grep -E '^COMBAT [1-9][0-9]* FAILURES 0$' "../build/duel-$fps.log"
+    run_godot "chapter-$fps" --fixed-fps "$fps" --script tests/chapter.gd --quit-after 9000
+    grep -E '^CHAPTER [1-9][0-9]* FAILURES 0$' "../build/chapter-$fps.log"
 done

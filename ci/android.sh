@@ -12,5 +12,5 @@ cd ../build
 "$tools/apksigner" verify --verbose Ecos.apk | tee signature.log
 "$tools/aapt" dump badging Ecos.apk > manifest.log
 grep -Fx "native-code: 'arm64-v8a'" manifest.log
-grep -F "package: name='com.wagnerromenass.ecos.fase2'" manifest.log
+grep -F "package: name='com.wagnerromenass.ecos.fase4'" manifest.log
 sha256sum Ecos.apk > Ecos.apk.sha256

@@ -1,0 +1,238 @@
+extends Node2D
+
+const CHARGE := 0.38
+const COST := {"light":13,"follow":15,"heavy":32,"dodge":24,"finish":19,"counter":10}
+const DAMAGE := {"light":21,"follow":29,"heavy":46,"finish":38,"counter":58}
+const STARTUP := {"light":0.065,"follow":0.08,"heavy":0.14,"finish":0.13,"counter":0.055}
+const DURATION := {"light":0.39,"follow":0.47,"heavy":0.69,"hurt":0.28,"dodge":0.36,"finish":0.56,"counter":0.43,"heal":0.5}
+var stats := preload("res://combat/vitals.gd").new()
+var foe := preload("res://combat/sentinel.gd").new()
+var pose := preload("res://combat/pose.gd").new()
+var action := "free"
+var age := 0.0
+var direction := 1
+var blade := preload("res://combat/hitbox.gd").new()
+var body := preload("res://combat/hurtbox.gd").new()
+var audio := preload("res://combat/audio.gd").new()
+var flasks := 3
+var riposte := 0.0
+var danger := false
+var freeze := 0.0
+var fx := true
+var vibrate := false
+var dust := Vector2.ZERO
+var dust_time := 0.0
+var chain := false
+var notice := ""
+var notice_time := 0.0
+var exhausted := false
+var spark := Vector2.ZERO
+var spark_time := 0.0
+@onready var hero = $"../Player"
+
+func _ready() -> void:
+	hero.z_index = 1
+	z_index = 2
+	foe.z_index = -2
+	add_child(foe)
+	add_child(audio)
+	hero.add_child(pose)
+	pose.hide()
+
+func begin(next: String) -> void:
+	action = next
+	age = 0
+	blade.reset()
+	chain = false
+
+func reset() -> void:
+	begin("free")
+	flasks = 3
+	riposte = 0
+	freeze = 0
+	dust_time = 0
+	stats.reset()
+	foe.reset()
+	notice_time = 0
+	spark_time = 0
+	exhausted = false
+	pose.hide()
+	hero.get_node("Visual/Frames").show()
+
+func cancel_input() -> void:
+	chain = false
+	if action in ["charge","guard"]:
+		begin("free")
+
+func message(value: String) -> void:
+	notice = value
+	notice_time = 0.48
+
+func commit(next: String) -> void:
+	if stats.spend(COST[next]):
+		begin(next)
+		if DAMAGE.has(next):
+			audio.play("swing")
+	else:
+		begin("free")
+		message("Sem fôlego")
+
+func receive(incoming: int, amount := 26) -> void:
+	if action == "dead":
+		return
+	if action == "dodge" and age < 0.24:
+		message("Esquiva")
+		return
+	impact(hero.position)
+	var blocking := action == "guard" and direction == -incoming
+	if blocking and age <= 0.135 and stats.spend(9):
+		message("Defesa precisa • Ataque!")
+		riposte = 0.65
+		if foe.phase == "strike":
+			foe.change("hurt")
+	elif blocking and stats.spend(22):
+		message("Bloqueio")
+		stats.damage(3)
+	else:
+		if blocking:
+			stats.stamina = 0
+			stats.rest = 0.95
+		riposte = 0
+		stats.damage(amount)
+		audio.play("hurt")
+		message("Guarda rompida" if blocking else "−%d" % amount)
+		begin("hurt")
+	if stats.hp == 0:
+		begin("dead")
+
+func step(dt: float, axis: float, running: bool) -> bool:
+	age += dt
+	audio.mix_combat(dt,danger or (foe.visible and foe.stats.hp>0 and hero.position.distance_to(foe.position)<530))
+	audio.tension(dt,stats.hp)
+	riposte = maxf(0,riposte-dt)
+	dust_time = maxf(0,dust_time-dt)
+	spark_time = maxf(0,spark_time-dt)
+	queue_redraw()
+	notice_time = maxf(0,notice_time-dt)
+	if action == "dead":
+		if age > 1.35:
+			get_parent().restart_duel()
+		return false
+	if action in ["light","follow"] and age >= 0.10 and age <= 0.38 and Input.is_action_just_pressed("attack"):
+		chain = true
+	if DAMAGE.has(action) and age > STARTUP[action]+0.15 and Input.is_action_just_pressed("dodge") and hero.is_on_floor() and stats.stamina >= COST.dodge:
+		commit("dodge")
+	elif chain and age >= (0.28 if action == "light" else 0.33):
+		commit("follow" if action == "light" else "finish")
+	elif DURATION.has(action) and age >= DURATION[action]:
+		begin("free")
+	if action == "guard" and not Input.is_action_pressed("guard"):
+		begin("free")
+	if action in ["free","guard"]:
+		direction = int(signf(axis)) if axis else hero.facing
+		if Input.is_action_just_pressed("dodge") and hero.is_on_floor():
+			commit("dodge")
+		elif riposte > 0 and Input.is_action_just_pressed("attack"):
+			riposte = 0
+			commit("counter")
+		elif Input.is_action_just_pressed("heal") and hero.is_on_floor() and flasks > 0 and stats.hp < 100:
+			flasks -= 1
+			stats.hp = mini(100,stats.hp+42)
+			begin("heal")
+			audio.play("relic")
+			message("Cura")
+		elif Input.is_action_pressed("guard"):
+			if action != "guard":
+				begin("guard")
+		elif Input.is_action_just_pressed("attack"):
+			begin("charge")
+	if action == "charge":
+		if age >= CHARGE:
+			commit("heavy")
+		elif not Input.is_action_pressed("attack"):
+			commit("light")
+	if DAMAGE.has(action):
+		var active: float = age - STARTUP[action]
+		var reach := 99 if action in ["heavy","follow","finish"] else 114
+		if active >= 0 and active < 0.14 and foe.stats.hp > 0:
+			if blade.strike(hero.position,direction,reach,foe.position,foe.body):
+				impact(foe.position)
+				var dealt := foe.hit(DAMAGE[action],direction)
+				message("Vitória" if foe.stats.hp==0 else "−%d" % dealt)
+	foe.advance(dt,hero,self)
+	if stats.stamina >= 25:
+		exhausted = false
+	var sprint := running and axis != 0 and action=="free" and not exhausted
+	if sprint and not stats.spend(8*dt):
+		exhausted = true
+		sprint = false
+	stats.recover(dt,hero.is_on_floor() and action=="free" and not sprint)
+	return sprint
+
+# Antecipação, arco de contato e retorno à guarda. O golpe final vem por cima.
+const SEQUENCES := {
+	"light":[0,1,2,3,12], "follow":[4,5,6,7,13], "finish":[8,9,10,11,4],
+	"heavy":[9,9,10,11,4], "counter":[14,1,2,3,12]}
+
+func present() -> void:
+	var frame := -1
+	if SEQUENCES.has(action):
+		var t: float = age-STARTUP[action]
+		var k := 0 if age<STARTUP[action]*0.53 else 1
+		if t>=0:
+			k = 2 if t<0.096 else (3 if t<0.22 else 4)
+		frame = SEQUENCES[action][k]
+	else:
+		match action:
+			"charge": frame = 0 if age<0.13 else (8 if age<0.25 else 9)
+			"guard": frame = 14 if age<0.12 or riposte>0 else 13
+			"dodge": frame = [14,15,12,13][mini(3,floori(age/0.09))]
+			"heal": frame = 12
+			"hurt": frame = 15 if age<0.17 else 14
+			"dead": frame = 15
+	if action=="dead" and age>=0.17:
+		pose.show_pose(7,direction)
+	elif frame>=0:
+		pose.show_action(frame,direction,action=="dodge")
+	else:
+		pose.hide()
+	hero.get_node("Visual/Frames").visible = frame < 0
+	pose.modulate = Color(1.45,0.7,0.65) if action=="hurt" and fx else Color.WHITE
+
+func impact(at: Vector2) -> void:
+	audio.play("hit")
+	if vibrate and OS.has_feature("android"):
+		Input.vibrate_handheld(28)
+	freeze = 0.029
+	spark = at-Vector2(0,68)
+	spark_time = 0.14
+
+func land(at: Vector2) -> void:
+	audio.step(true)
+	dust = at
+	dust_time = 0.30
+
+func _draw() -> void:
+	if not fx:
+		return
+	if dust_time > 0:
+		var t := dust_time/0.30
+		for i in 8:
+			draw_circle(dust+Vector2((i-3.5)*15*(1-t),-sin(t*PI)*(4+i%3*6)),3+6*(1-t),Color(0.9,0.81,0.67,t*0.33))
+
+	if spark_time > 0:
+		var fade := spark_time/0.14
+		for i in 9:
+			var ray := Vector2.from_angle(i*TAU/9.0+0.3)
+			var start := spark+ray*(1-fade)*40
+			draw_rect(Rect2(start+Vector2(0,45*(1-fade)),Vector2(4,4)),Color(0.83,0.65,0.46,fade))
+			draw_line(start,start+ray*(9+i%3*8),Color(1,0.77,0.34,fade),3*fade,true)
+	if DAMAGE.has(action):
+		var t: float = (age-STARTUP[action])/0.16
+		if t >= 0 and t < 1:
+			var center: Vector2 = hero.position-Vector2(0,68)
+			var base := 0.0 if direction==1 else PI
+			var sweep := -direction if action=="follow" else direction
+			var end := base + sweep*(-0.65 + t*1.5)
+			for ring in 4:
+				draw_arc(center,105-ring*5,base-sweep*0.8,end,22,Color(1,0.87,0.65,(1-t)/(ring+1)),3,true)

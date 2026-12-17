@@ -1,5 +1,11 @@
 extends CanvasLayer
 
+const ICON := preload("res://ui/insignia.gd")
+const TITLE := preload("res://ui/DejaVuSerif.ttf")
+
+var actions := {}
+var fingers := {}
+@onready var duel = $"../Duel"
 var stick := Vector2.ZERO
 var leap := Vector2.ZERO
 var knob := 0.0
@@ -9,6 +15,7 @@ var meter := Label.new()
 var menu := VBoxContainer.new()
 var pause_button := Button.new()
 var pad := Node2D.new()
+var hint_left := 5.0
 var elapsed := 0.0
 var touch_mode := DisplayServer.is_touchscreen_available() or OS.has_feature("android")
 
@@ -17,6 +24,8 @@ func _ready() -> void:
 	pad.draw.connect(draw_pad)
 	add_child(pause_button)
 	pause_button.text = "Ⅱ"
+	pause_button.flat = true
+	pause_button.add_theme_color_override("font_color",ICON.GOLD)
 	pause_button.add_theme_font_size_override("font_size",28)
 	pause_button.size = Vector2(76,70)
 	pause_button.pressed.connect(toggle_pause)
@@ -24,16 +33,21 @@ func _ready() -> void:
 	meter.hide()
 	add_child(menu)
 	menu.add_theme_constant_override("separation",10)
-	for caption in ["Continuar","Limite • 60 FPS","Diagnóstico","Reiniciar percurso"]:
+	for caption in ["Continuar","Limite • 60 FPS","Diagnóstico","Retomar do marco","Efeitos • ligados","Vibração • desligada","Repetir capítulo","Música • ligada"]:
 		var button := Button.new()
 		button.text = caption
-		button.custom_minimum_size = Vector2(320,65)
+		button.custom_minimum_size = Vector2(342,57)
 		button.add_theme_font_size_override("font_size",22)
 		menu.add_child(button)
 	menu.get_child(0).pressed.connect(toggle_pause)
 	menu.get_child(1).pressed.connect(toggle_limit)
 	menu.get_child(2).pressed.connect(toggle_meter)
 	menu.get_child(3).pressed.connect(restart)
+	menu.get_child(4).pressed.connect(toggle_fx)
+	menu.get_child(5).pressed.connect(toggle_vibration)
+	menu.get_child(6).pressed.connect(replay)
+	menu.get_child(7).pressed.connect(toggle_music)
+	menu.get_child(6).visible = false
 	menu.hide()
 	for button in menu.get_children()+[pause_button]:
 		button.focus_mode = Control.FOCUS_NONE
@@ -50,8 +64,9 @@ func layout() -> void:
 	stick = Vector2(rect.position.x+148,rect.end.y-135)
 	leap = rect.end - Vector2(132,135)
 	pause_button.position = Vector2(rect.end.x-106,rect.position.y+26)
-	menu.position = rect.get_center()-Vector2(160,145)
-	meter.position = rect.position+Vector2(36,96)
+	menu.position = rect.get_center()-Vector2(171,256)
+	meter.position = rect.position+Vector2(36,192)
+	actions = {"attack":leap+Vector2(-165,0),"guard":leap+Vector2(-120,-145),"dodge":leap+Vector2(-300,-42),"heal":stick+Vector2(168,-92),"interact":leap+Vector2(20,-155)}
 	pad.queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -59,8 +74,23 @@ func _input(event: InputEvent) -> void:
 		toggle_pause()
 	elif event.is_action_pressed("diagnostics"):
 		toggle_meter()
+	elif not get_tree().paused and event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and not touch_mode:
+		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+			if pause_button.get_global_rect().has_point(event.position) and event.pressed:
+				return
+			var key := "attack" if event.button_index == MOUSE_BUTTON_LEFT else "guard"
+			if event.pressed:
+				Input.action_press(key)
+			else:
+				Input.action_release(key)
 	elif not get_tree().paused and event is InputEventScreenTouch:
 		if not event.pressed or event.canceled:
+			if fingers.has(event.index):
+				var key: String = fingers[event.index]
+				fingers.erase(event.index)
+				Input.action_release(key)
+				if event.canceled and key=="attack":
+					duel.cancel_input()
 			if event.index == stick_id:
 				stick_id = -1
 				move_stick(0)
@@ -76,6 +106,14 @@ func _input(event: InputEvent) -> void:
 		elif jump_id < 0 and event.position.distance_to(leap) <= 84:
 			jump_id = event.index
 			Input.action_press("jump")
+		else:
+			for key in actions:
+				if key=="interact" and not can_use():
+					continue
+				if event.position.distance_to(actions[key]) <= 66 and not fingers.values().has(key):
+					fingers[event.index] = key
+					Input.action_press(key)
+					break
 		pad.queue_redraw()
 	elif event is InputEventScreenDrag and event.index == stick_id:
 		move_stick(event.position.x-stick.x)
@@ -91,6 +129,11 @@ func move_stick(dx: float) -> void:
 	pad.queue_redraw()
 
 func clear_touches() -> void:
+	fingers.clear()
+	for key in ["attack","guard","dodge","interact","heal"]:
+		Input.action_release(key)
+	if duel:
+		duel.cancel_input()
 	stick_id = -1
 	jump_id = -1
 	move_stick(0)
@@ -106,13 +149,47 @@ func toggle_pause() -> void:
 	$"../Player".clear_input()
 	get_tree().paused = not get_tree().paused
 	menu.visible = get_tree().paused
+	var chapter = get_parent().chapter
+	menu.get_child(6).visible = chapter != null and chapter.journal.finished
+	menu.get_child(6).text = "Repetir capítulo"
 	pause_button.visible = not menu.visible
 	pad.queue_redraw()
 
+func can_use() -> bool:
+	return get_parent().chapter != null and not get_parent().chapter.prompt.is_empty()
+
+func toggle_fx() -> void:
+	duel.fx = not duel.fx
+	menu.get_child(4).text = "Efeitos • "+("ligados" if duel.fx else "reduzidos")
+	get_parent().get_node("Arcades").set_fx(duel.fx)
+	get_parent().get_node("Player/Visual").set_fx(duel.fx)
+	for child in get_parent().terrain.get_children():
+		if child.has_method("set_fx"):
+			child.set_fx(duel.fx)
+
+func toggle_music() -> void:
+	duel.audio.music = not duel.audio.music
+	menu.get_child(7).text = "Música • "+("ligada" if duel.audio.music else "desligada")
+
+func toggle_vibration() -> void:
+	duel.vibrate = not duel.vibrate
+	menu.get_child(5).text = "Vibração • "+("ligada" if duel.vibrate else "desligada")
+
+func replay() -> void:
+	var button := menu.get_child(6) as Button
+	if button.text == "Repetir capítulo":
+		button.text = "Confirmar apagar progresso"
+		return
+	var chapter = get_parent().chapter
+	chapter.journal.found.clear()
+	chapter.journal.shards = 0
+	chapter.journal.finished = false
+	chapter.enter(0)
+	chapter.journal.save()
+	toggle_pause()
+
 func restart() -> void:
-	get_parent().checkpoint = Vector2(340,550)
-	$"../Player".respawn(get_parent().checkpoint)
-	$"../Camera".snap()
+	get_parent().restart_duel()
 	toggle_pause()
 
 func toggle_limit() -> void:
@@ -123,6 +200,9 @@ func toggle_meter() -> void:
 	meter.visible = not meter.visible
 
 func _process(dt: float) -> void:
+	if not menu.visible:
+		hint_left = maxf(0,hint_left-dt)
+		pad.queue_redraw()
 	elapsed += dt
 	if not meter.visible or elapsed < 0.35:
 		return
@@ -137,18 +217,117 @@ func draw_pad() -> void:
 	var gold := Color("f8d7a5")
 	var font := ThemeDB.fallback_font
 	var origin := Vector2(stick.x-112,pause_button.position.y+24)
-	pad.draw_string(font,origin,"ECOS DOS COLOSSOS",0,-1,24,gold)
-	pad.draw_string(font,origin+Vector2(0,25),"02    /    PERCURSO TÉCNICO    •    PLACEHOLDER",0,-1,14,Color.WHITE)
+	var chapter = get_parent().chapter
+	var title := "ECOS DOS COLOSSOS"
+	if chapter:
+		title = chapter.route.NAMES[chapter.route.zone].to_upper()
+	var panel := origin-Vector2(15,32)
+	var edge := Color("0b1019ca")
+	var clear := Color(0.06,0.08,0.12,0.05)
+	pad.draw_polygon(PackedVector2Array([panel,panel+Vector2(380,0),panel+Vector2(380,119),panel+Vector2(0,119)]),PackedColorArray([edge,clear,clear,edge]))
+	pad.draw_string_outline(TITLE,origin,title,0,-1,21,5,Color("0a0f18"))
+	pad.draw_string(TITLE,origin,title,0,-1,21,gold)
+	ICON.ring(pad,pause_button.position+pause_button.size/2,27,false)
+	if chapter:
+		draw_quest(chapter,origin)
+	draw_combat(origin)
 	if menu.visible:
 		pad.draw_rect(get_viewport().get_visible_rect(),Color(0.02,0.04,0.08,0.82))
 	elif touch_mode:
 		for p in [stick,leap]:
-			var radius := 99 if p == stick else 76
-			pad.draw_circle(p,radius,Color(0.06,0.07,0.1,0.56))
-			pad.draw_arc(p,radius,0,TAU,64,gold,2,true)
+			if p==stick:
+				pad.draw_circle(p,91,Color("10152066"))
+				pad.draw_arc(p,91,0,TAU,64,Color("d9bb89ac"),1.5,true)
+			else:
+				ICON.ring(pad,p,67,Input.is_action_pressed("jump"))
 		pad.draw_circle(stick+Vector2(knob,0),34,Color(1,0.86,0.67,0.6))
-		pad.draw_string(font,stick+Vector2(-112,-115),"Arraste até a borda para correr",0,-1,15,gold)
+		if hint_left>0 and not knob and (not chapter or chapter.journal.section==0):
+			pad.draw_string_outline(font,stick+Vector2(-112,-115),"Arraste até a borda para correr",0,-1,15,4,Color("191820"))
+			pad.draw_string(font,stick+Vector2(-112,-115),"Arraste até a borda para correr",0,-1,15,gold)
 		for y in [-8,12]:
 			pad.draw_polyline(PackedVector2Array([leap+Vector2(-27,y+10),leap+Vector2(0,y-15),leap+Vector2(27,y+10)]),gold,6,true)
 	else:
-		pad.draw_string(font,stick+Vector2(-112,90),"A  /  D    Mover       Shift    Correr       Espaço    Saltar       Esc    Pausa",0,-1,18,gold)
+		pad.draw_string(font,stick+Vector2(-112,90),"A/D   Mover     Shift   Correr     Espaço   Saltar     J   Ataque / segure forte     K   Defesa     Ctrl   Esquiva     F   Usar     H   Cura     Esc   Pausa",0,-1,16,gold)
+
+func draw_combat(origin: Vector2) -> void:
+	var font := ThemeDB.fallback_font
+	var gold := Color("ffe0a8")
+	for row in 2:
+		var at := origin+Vector2(0,14+row*20)
+		var value: float = duel.stats.hp if row==0 else duel.stats.stamina
+		pad.draw_rect(Rect2(at,Vector2(266,16)),Color("161820e5"))
+		pad.draw_rect(Rect2(at+Vector2(2,2),Vector2(2.62*value,12)),Color("a6293b") if row==0 else Color("236e68"))
+		pad.draw_line(at+Vector2(2,2),at+Vector2(2+2.62*value,2),Color("ffebce96"),1)
+		var caption := ("VIDA   " if row==0 else "FÔLEGO   ")+str(int(value))
+		pad.draw_string(font,at+Vector2(6,12),caption,0,-1,12,Color.WHITE)
+	if touch_mode and not menu.visible:
+		for key in actions:
+			if key=="interact" and not can_use():
+				continue
+			var center: Vector2 = actions[key]
+			var label: String = {"attack":"ATAQUE","guard":"DEFESA","dodge":"ESQUIVA","heal":"CURA  %d"%duel.flasks,"interact":"USAR"}[key]
+			ICON.ring(pad,center,52,Input.is_action_pressed(key))
+			ICON.glyph(pad,center-Vector2(0,9),key)
+			if key=="attack" and duel.action=="charge":
+				pad.draw_arc(center,55,-PI/2,-PI/2+TAU*minf(duel.age/duel.CHARGE,1),44,gold,5,true)
+			pad.draw_string(font,center+Vector2(-57,29),label,HORIZONTAL_ALIGNMENT_CENTER,114,13,gold)
+	var status: String = duel.notice if duel.notice_time>0 else ""
+	if duel.action=="charge":
+		status = "Carregando…"
+	if duel.action=="dead":
+		status = "Derrota   •   Reiniciando"
+	if duel.foe.stats.hp==0 and not get_parent().chapter:
+		status = "Vigia derrotado   •   Pausa para repetir"
+	if status and (duel.action=="dead" or not get_parent().chapter or get_parent().chapter.entrance<=0):
+		var start := Vector2(get_viewport().get_visible_rect().size.x/2-225,144)
+		pad.draw_string_outline(font,start,status,HORIZONTAL_ALIGNMENT_CENTER,450,22,5,Color("10121b"))
+		pad.draw_string(font,start,status,HORIZONTAL_ALIGNMENT_CENTER,450,22,gold)
+
+func draw_quest(chapter, origin: Vector2) -> void:
+	var font := ThemeDB.fallback_font
+	var gold := Color("ffda9b")
+	var mid := Vector2(get_viewport().get_visible_rect().size.x*0.5,origin.y)
+	var totals := "Cura  %d    •    Fragmentos  %d    •    Selo  %d/1" % [
+		duel.flasks,chapter.journal.shards,int(chapter.journal.has("seal"))]
+	pad.draw_string_outline(font,origin+Vector2(0,71),totals,0,-1,14,4,Color("09101b"))
+	pad.draw_string(font,origin+Vector2(0,71),totals,0,-1,14,gold)
+	var label: String = chapter.objective()
+	if chapter.journal.failed:
+		label = "Falha ao salvar • progresso em memória"
+	elif chapter.prompt:
+		label = ("Usar" if touch_mode else "[F]")+"  •  "+chapter.prompt
+	ICON.plaque(pad,mid-Vector2(0,7),414,40)
+	pad.draw_string(TITLE,mid-Vector2(230,0),label,HORIZONTAL_ALIGNMENT_CENTER,460,19,gold)
+	var warning: String = chapter.peril.hint()
+	if warning:
+		ICON.plaque(pad,mid+Vector2(0,48),356,35)
+		draw_caption(warning,mid+Vector2(0,54),Color("ffca89"))
+	var enemy = duel.foe
+	var in_range: bool = enemy.visible and enemy.stats.hp>0 and enemy.position.distance_to(duel.hero.position)<670
+	if in_range and label.begins_with(enemy.TITLES[enemy.kind]):
+		var anchor := mid+Vector2(-190,13)
+		pad.draw_rect(Rect2(anchor,Vector2(380,10)),Color("15131de3"))
+		pad.draw_rect(Rect2(anchor+Vector2(2,2),Vector2(376.0*enemy.stats.hp/enemy.stats.maximum,6)),Color("d45943"))
+		if enemy.phase=="windup":
+			pad.draw_rect(Rect2(anchor+Vector2(0,10),Vector2(380*enemy.age/enemy.warning,5)),Color("ffd07c"))
+		var hint := ""
+		if enemy.phase=="windup":
+			hint = ["Golpe iminente","Flecha a caminho","Impacto pesado" if enemy.heavy else "Golpe rápido"][enemy.kind]
+		elif enemy.kind==2:
+			hint = "Guarda" if enemy.phase=="idle" else "Abertura"
+		if hint and not warning:
+			draw_caption(hint,mid+Vector2(0,52),gold)
+	elif chapter.entrance>0 and not warning:
+		var fade := minf(1,chapter.entrance*2)
+		var line := mid+Vector2(-285,83)
+		pad.draw_string_outline(TITLE,line,chapter.route.title,HORIZONTAL_ALIGNMENT_CENTER,570,30,7,Color(0.05,0.06,0.10,fade))
+		pad.draw_string(TITLE,line,chapter.route.title,HORIZONTAL_ALIGNMENT_CENTER,570,30,Color(gold,fade))
+		draw_caption(chapter.route.WHISPERS[chapter.journal.section],mid+Vector2(0,113),Color(1,1,1,fade))
+	elif chapter.journal.finished:
+		draw_caption("O silêncio voltou às ruínas.",mid+Vector2(0,45),gold)
+
+func draw_caption(text: String, at: Vector2, color: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var origin := at-Vector2(275,0)
+	pad.draw_string_outline(font,origin,text,HORIZONTAL_ALIGNMENT_CENTER,550,18,5,Color(0.06,0.08,0.12,color.a))
+	pad.draw_string(font,origin,text,HORIZONTAL_ALIGNMENT_CENTER,550,18,color)
