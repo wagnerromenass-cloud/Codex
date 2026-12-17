@@ -69,3 +69,10 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - CORREÇÃO DURANTE O TESTE — atacar logo após o golpe que desequilibra continuava a sequência em vez de executar. Execução passou a ter prioridade.
 - AJUSTE DE TESTE — "end invulnerability" espera mais quadros porque a esquiva perfeita agora desacelera o tempo.
 - NÃO EXECUTADO — sensação e legibilidade no celular.
+
+## Combate · Etapa 3 — inimigos espertos (0.4.2)
+
+- APROVADO — ci/check.sh três vezes seguidas (inimigos agora têm sorteio): smoke 44/0, duelo 57/0 e capítulo 268/0, a 30 e 60 quadros simulados.
+- NOVOS CASOS — sorteio controlado sem três repetições e com todos os padrões aparecendo; primeiro ataque do encontro sempre simples; combo de três golpes; imbloqueável atravessa a guarda; finta não golpeia e recua; ataque atrasado; hesitação e golpes imbloqueáveis contra a guarda; sem fintas quando o herói está sem fôlego; empurrão e recuo do arqueiro; duas flechas seguidas; mira prevendo o salto.
+- CI — limite do teste de duelo em ci/check.sh subiu de 1500 para 5000 quadros; a 60 fps o teste era encerrado antes de imprimir o resultado.
+- NÃO EXECUTADO — legibilidade dos avisos e justiça dos padrões no celular.

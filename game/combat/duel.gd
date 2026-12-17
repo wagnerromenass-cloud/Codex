@@ -154,7 +154,7 @@ func commit(next: String) -> void:
 		begin("free")
 		message("Sem fôlego")
 
-func receive(incoming: int, amount := 26) -> void:
+func receive(incoming: int, amount := 26, unblockable := false) -> void:
 	if action == "dead":
 		return
 	if action == "execute":
@@ -168,7 +168,7 @@ func receive(incoming: int, amount := 26) -> void:
 		else:
 			message("Esquiva")
 		return
-	var blocking := action == "guard" and direction == -incoming
+	var blocking := action == "guard" and direction == -incoming and not unblockable
 	if blocking and age <= 0.135 and stats.spend(9):
 		impact(hero.position,"parry")
 		message("Defesa precisa • Ataque!")
@@ -190,7 +190,8 @@ func receive(incoming: int, amount := 26) -> void:
 		bleed(hero.position,BLOOD.hurt,incoming,hero.position.y)
 		stats.damage(amount)
 		audio.play("hurt")
-		message("Guarda rompida" if blocking else "−%d" % amount)
+		var guarded := action == "guard" and unblockable
+		message("Imbloqueável  −%d" % amount if guarded else ("Guarda rompida" if blocking else "−%d" % amount))
 		begin("hurt")
 	if stats.hp == 0:
 		begin("dead")

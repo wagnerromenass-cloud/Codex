@@ -62,7 +62,20 @@ func cue(key: String) -> void:
 	if DisplayServer.get_name()=="headless":
 		return
 	dramatic.volume_db = -7 if key!="shriek" else -10
+	dramatic.pitch_scale = 1.0
 	dramatic.stream = CUES[key]
+	dramatic.play()
+
+# Aviso de golpe imbloqueável: o grito existente, mais agudo e mais baixo.
+const WARN_PITCH := 1.35
+const WARN_VOLUME := -9.0
+
+func warn() -> void:
+	if DisplayServer.get_name()=="headless":
+		return
+	dramatic.volume_db = WARN_VOLUME
+	dramatic.pitch_scale = WARN_PITCH
+	dramatic.stream = CUES.shriek
 	dramatic.play()
 
 func weather(zone: int) -> void:

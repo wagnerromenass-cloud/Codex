@@ -115,6 +115,110 @@ func posture_checks() -> void:
 	world.restart_duel()
 	await steps(4)
 
+func until(condition: Callable, limit := 600) -> bool:
+	for i in limit:
+		if condition.call():
+			return true
+		await steps(1)
+	return condition.call()
+
+func tactics_checks() -> void:
+	var picker = preload("res://combat/tactics.gd").new()
+	picker.reset(7)
+	var triple := false
+	var seen := {}
+	for i in 300:
+		var pick: String = picker.choose({"a":100.0,"b":1.0})
+		var h: Array = picker.history
+		triple = triple or (h.size()>=3 and h[-1]==h[-2] and h[-2]==h[-3])
+	picker.reset(11)
+	for i in 400:
+		seen[picker.choose(foe.SOLDIER_WEIGHTS)] = true
+	check(not triple and seen.size()==foe.SOLDIER_WEIGHTS.size(),"controlled random")
+	await setup_fight()
+	await steps(8)
+	check(foe.pattern=="single" and not foe.unblockable,"first attack plain")
+	# Sequência de três golpes.
+	await setup_fight()
+	foe.opened = true
+	foe.begin_pattern("combo3")
+	await until(func(): return foe.phase=="rest")
+	check(duel.stats.hp==100-3*foe.SOLDIER_DAMAGE.combo,"combo three")
+	# Golpe imbloqueável atravessa a guarda.
+	await setup_fight()
+	Input.action_press("guard")
+	await steps(3)
+	foe.opened = true
+	foe.begin_pattern("unblockable")
+	check(foe.unblockable and foe.warning>foe.SOLDIER_WARNING.single,"unblockable warning")
+	await until(func(): return foe.phase=="rest")
+	check(duel.stats.hp==100-foe.SOLDIER_DAMAGE.unblockable,"unblockable")
+	Input.action_release("guard")
+	# Finta: prepara, não golpeia e recua.
+	await setup_fight()
+	var x0: float = foe.position.x
+	foe.opened = true
+	foe.begin_pattern("feint")
+	await until(func(): return foe.phase=="retreat")
+	await steps(10)
+	check(duel.stats.hp==100 and foe.position.x>x0,"feint")
+	# Ataque atrasado tem preparação mais longa.
+	await setup_fight()
+	foe.opened = true
+	foe.begin_pattern("delayed")
+	await steps(50)
+	check(foe.phase=="windup" and duel.stats.hp==100,"delayed")
+	# Reações ao herói: hesita contra a guarda; pressiona sem fôlego.
+	await setup_fight()
+	foe.opened = true
+	foe.tactics.reset(5)
+	duel.begin("guard")
+	var hesitated := 0
+	var piercing := 0
+	for i in 60:
+		foe.plan_soldier(duel)
+		hesitated += int(foe.phase=="hesitate")
+		piercing += int(foe.unblockable)
+	duel.begin("free")
+	foe.pressured = true
+	var feints := 0
+	for i in 60:
+		foe.plan_soldier(duel)
+		feints += int(foe.pattern=="feint")
+	check(hesitated>5 and piercing>3 and feints==0,"hero state")
+	# Arqueiro: empurrão de perto e recuo.
+	await setup_fight()
+	foe.deploy(1,Vector2(hero.position.x+70,foe.position.y),Vector2(50,1500))
+	foe.patrol = false
+	x0 = foe.position.x
+	await until(func(): return foe.phase=="retreat")
+	await steps(12)
+	check(duel.stats.hp==100-foe.ARCHER_SHOVE_DAMAGE and foe.position.x>x0+20,"archer shove")
+	# Arqueiro: duas flechas seguidas.
+	await setup_fight()
+	foe.deploy(1,Vector2(hero.position.x+420,foe.position.y),Vector2(50,1500))
+	foe.patrol = false
+	foe.opened = true
+	await until(func(): return foe.phase=="windup")
+	foe.combo_left = 1
+	await until(func(): return foe.phase=="rest")
+	await until(func(): return foe.flight==Vector2.ZERO and foe.flight_b==Vector2.ZERO)
+	check(duel.stats.hp==100-2*foe.ARROW_DAMAGE,"double arrow")
+	# Mira prevendo o salto.
+	foe.flight = Vector2.ZERO
+	foe.flight_b = Vector2.ZERO
+	foe.facing = -1
+	foe.position.x = hero.position.x+420
+	hero.velocity = Vector2.ZERO
+	foe.shoot(hero)
+	var still: float = foe.flight.y
+	foe.flight = Vector2.ZERO
+	hero.velocity = Vector2(0,-500)
+	foe.shoot(hero)
+	check(foe.flight.y<still,"archer lead")
+	world.restart_duel()
+	await steps(4)
+
 func run_checks() -> void:
 	root.size = Vector2i(1280,720)
 	world = load("res://lab/course.tscn").instantiate()
@@ -195,6 +299,7 @@ func run_checks() -> void:
 	check(Engine.time_scale==1.0 and not duel.zooming(),"slow motion ends")
 	await weight_checks()
 	await posture_checks()
+	await tactics_checks()
 	await setup_fight()
 	duel.stats.hp=1
 	await steps(45)

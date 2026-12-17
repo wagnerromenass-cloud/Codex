@@ -324,6 +324,10 @@ func draw_quest(chapter, origin: Vector2) -> void:
 			hint = "Executar"
 		elif enemy.phase=="windup":
 			hint = ["Golpe iminente","Flecha a caminho","Impacto pesado" if enemy.heavy else "Golpe rápido"][enemy.kind]
+			if enemy.unblockable:
+				hint = "Imbloqueável • Esquive"
+			elif enemy.pattern == "shove":
+				hint = "Empurrão"
 		elif enemy.kind==2:
 			hint = "Guarda" if enemy.phase=="idle" else "Abertura"
 		if hint and not warning:

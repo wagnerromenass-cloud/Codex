@@ -11,6 +11,33 @@ const FLASH_TIME := 0.14
 const POISE := [100.0,70.0,240.0]
 const STAGGER_TIME := 1.6
 const STAGGER_GLOW := Color(1.75,1.4,0.55)
+# Soldado: tempos de preparação (s) e dano por padrão. O primeiro ataque de cada encontro é sempre o simples.
+const SOLDIER_WARNING := {"single":0.65,"combo2":0.6,"combo3":0.6,"delayed":1.15,"feint":0.5,"unblockable":0.9}
+const COMBO_WARNING := 0.38
+const SOLDIER_DAMAGE := {"single":26,"combo":20,"delayed":30,"unblockable":34}
+const SOLDIER_WEIGHTS := {"single":3.0,"combo2":3.0,"combo3":1.6,"delayed":2.0,"feint":1.4,"unblockable":1.4}
+# Reação ao herói: pressiona sem fôlego, hesita (ou tenta furar) contra a guarda.
+const PRESSURE_STAMINA := 30.0
+const PRESSURE_REST := 0.5
+const PRESSURE_SPEED := 1.3
+const HESITATE_CHANCE := 0.45
+const HESITATE_TIME := 0.55
+const RETREAT_SPEED := 150.0
+const FEINT_RETREAT := 0.45
+const UNBLOCKABLE_GLOW := Color(1.9,0.45,0.4)
+# Arqueiro: distância preferida, empurrão de perto, flecha dupla e mira prevendo o movimento.
+const ARCHER_KEEP := 270.0
+const ARCHER_BACKSTEP := 140.0
+const ARCHER_SHOVE_RANGE := 100.0
+const ARCHER_SHOVE_WARNING := 0.32
+const ARCHER_SHOVE_DAMAGE := 10
+const ARCHER_RETREAT := 0.5
+const ARCHER_WARNING := 0.87
+const DOUBLE_WARNING := 0.42
+const ARCHER_WEIGHTS := {"single":3.0,"double":2.0}
+const ARROW_SPEED := 485.0
+const ARROW_DAMAGE := 18
+const LEAD := 0.85
 const TITLES := ["Soldado Corrompido","Arqueiro das Ruínas","Sentinela das Ruínas"]
 enum {SOLDIER, ARCHER, BOSS}
 var stats := preload("res://combat/vitals.gd").new()
@@ -31,6 +58,16 @@ var reach := 112
 var arrow := Vector2.ZERO
 var flight := Vector2.ZERO
 var drift := 0.0
+var arrow_b := Vector2.ZERO
+var flight_b := Vector2.ZERO
+var tactics := preload("res://combat/tactics.gd").new()
+var pattern := "single"
+var combo_left := 0
+var unblockable := false
+var opened := false
+var damage := 26
+var retreat_time := 0.0
+var pressured := false
 
 func _ready() -> void:
 	add_child(pose)
@@ -53,11 +90,20 @@ func deploy(role: int, at: Vector2, limits: Vector2) -> void:
 	drift = 0
 	heavy = false
 	flight = Vector2.ZERO
+	flight_b = Vector2.ZERO
+	opened = false
+	pattern = "single"
+	combo_left = 0
+	unblockable = false
+	tactics.reset()
 	change("idle")
 	show()
 	display(8)
 
 func change(next: String) -> void:
+	if next not in ["windup","strike"]:
+		combo_left = 0
+		unblockable = false
 	age = 0
 	phase = next
 	blade.reset()
@@ -75,6 +121,7 @@ func hit(amount: int, direction: int, shove := 10.0, strain := 0.0) -> int:
 	if stats.hp == 0:
 		change("dead")
 		flight = Vector2.ZERO
+		flight_b = Vector2.ZERO
 	elif executed:
 		stats.poise = 0
 		change("hurt")
@@ -88,7 +135,6 @@ func hit(amount: int, direction: int, shove := 10.0, strain := 0.0) -> int:
 
 func stagger() -> void:
 	change("stagger")
-	flight = Vector2.ZERO
 	stats.poise = stats.poise_max
 
 # Postura extra sem dano (defesa precisa). Retorna verdadeiro se cambaleou.
@@ -116,15 +162,23 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 			drift = 0
 	var aim := hero.position-position
 	var distance := absf(aim.x)
-	if distance > 930 and phase == "idle" and flight == Vector2.ZERO:
+	if distance > 930 and phase == "idle" and flight == Vector2.ZERO and flight_b == Vector2.ZERO:
 		return
+	pressured = duel.stats.stamina < PRESSURE_STAMINA or duel.exhausted
 	if flight != Vector2.ZERO:
 		arrow += flight*dt
 		if duel.body.overlaps(hero.position,Rect2(arrow-Vector2(6,4),Vector2(12,8))):
-			duel.receive(int(signf(flight.x)),18)
+			duel.receive(int(signf(flight.x)),ARROW_DAMAGE)
 			flight = Vector2.ZERO
 		elif arrow.distance_to(position)>990 or arrow.y>position.y:
 			flight = Vector2.ZERO
+	if flight_b != Vector2.ZERO:
+		arrow_b += flight_b*dt
+		if duel.body.overlaps(hero.position,Rect2(arrow_b-Vector2(6,4),Vector2(12,8))):
+			duel.receive(int(signf(flight_b.x)),ARROW_DAMAGE)
+			flight_b = Vector2.ZERO
+		elif arrow_b.distance_to(position)>990 or arrow_b.y>position.y:
+			flight_b = Vector2.ZERO
 	var frame := 8
 	match phase:
 		"idle":
@@ -138,11 +192,15 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 				if distance > 1:
 					facing = int(signf(aim.x))
 				if kind == ARCHER:
-					if distance < 185 and position.x-facing*15 > lane.x and position.x-facing*15 < lane.y:
+					var room := position.x-facing*15 > lane.x and position.x-facing*15 < lane.y
+					if distance < ARCHER_SHOVE_RANGE and absf(aim.y) < 75:
+						plan_archer_shove()
+					elif distance < ARCHER_KEEP and room and opened:
+						stride = -facing*ARCHER_BACKSTEP
+					elif distance < 185 and room:
 						stride = -facing*98
 					elif distance >= 5:
-						warning = 0.87
-						change("windup")
+						plan_archer()
 				elif aim.y < -75:
 					# O jogador está no alto. Recuar para observar a borda sem colar na coluna.
 					var side := signf(-aim.x)
@@ -151,12 +209,16 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 					var lookout := clampf(hero.position.x+side*145,lane.x,lane.y)
 					stride = clampf((lookout-position.x)*6,-116,116)
 				elif distance <= (122 if kind==BOSS else 88) and absf(aim.y)<75:
-					heavy = kind==BOSS and not heavy
-					warning = (1.08 if heavy else 0.54) if kind==BOSS else 0.65
-					reach = (202 if heavy else 144) if kind==BOSS else 112
-					change("windup")
+					if kind == SOLDIER:
+						plan_soldier(duel)
+					else:
+						heavy = not heavy
+						warning = 1.08 if heavy else 0.54
+						reach = 202 if heavy else 144
+						damage = 40 if heavy else 26
+						change("windup")
 				elif distance > 72:
-					stride = facing*(84 if kind==BOSS else 104)
+					stride = facing*(84 if kind==BOSS else 104*(PRESSURE_SPEED if pressured else 1.0))
 			if absf(stride)>0.5:
 				var prev_x := position.x
 				position.x = clampf(position.x+stride*dt,lane.x,lane.y)
@@ -164,24 +226,52 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 				frame = 8 + int(footsteps/33.0)%2
 		"windup":
 			frame = 10 if age>warning*0.22 else 9
-			if age >= warning:
+			if pattern == "delayed" and age < warning*0.8:
+				frame = 9
+			if pattern == "feint" and age >= warning:
+				retreat_time = FEINT_RETREAT
+				change("retreat")
+			elif age >= warning:
 				change("strike")
 				duel.audio.play("swing")
-				if kind == ARCHER:
-					arrow = position+Vector2(30*facing,-82)
-					flight = Vector2(facing,clampf((aim.y+15)/maxf(distance,40),-0.65,0.65)).normalized()*485
+				if kind == ARCHER and pattern != "shove":
+					shoot(hero)
 				elif heavy:
 					duel.land(position+Vector2(facing*reach*0.7,0))
 		"strike":
 			frame = 11
-			if kind != ARCHER and blade.strike(position,facing,reach,hero.position,duel.body):
-				duel.receive(facing,40 if heavy else 26)
+			var melee := kind != ARCHER or pattern == "shove"
+			if melee and blade.strike(position,facing,reach,hero.position,duel.body):
+				duel.receive(facing,damage,unblockable)
 			if age >= 0.15:
-				change("rest")
+				if combo_left > 0:
+					combo_left -= 1
+					warning = DOUBLE_WARNING if kind == ARCHER else COMBO_WARNING
+					damage = SOLDIER_DAMAGE.combo
+					change("windup")
+				elif kind == ARCHER and pattern == "shove":
+					retreat_time = ARCHER_RETREAT
+					change("retreat")
+				else:
+					change("rest")
 		"rest":
 			if age<0.16 and kind==SOLDIER:
 				frame = 12
-			if age >= (1.37 if heavy or kind==ARCHER else 0.85):
+			var pause := 1.37 if heavy or kind==ARCHER else 0.85
+			if pressured and kind != BOSS:
+				pause *= PRESSURE_REST
+			if age >= pause:
+				change("idle")
+		"retreat", "hesitate":
+			# Recuo (finta, empurrão do arqueiro) ou hesitação diante da guarda.
+			var speed := RETREAT_SPEED*(1.5 if kind==ARCHER else 1.0)
+			if phase == "hesitate":
+				speed *= 0.35
+			var prev_x := position.x
+			position.x = clampf(position.x-facing*speed*dt,lane.x,lane.y)
+			footsteps += absf(position.x-prev_x)
+			frame = 8 + int(footsteps/33.0)%2
+			if age >= retreat_time:
 				change("idle")
 		"hurt":
 			frame = 13 if age < 0.13 else 12
@@ -201,12 +291,86 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 			frame = 14 if age < 0.32 else 15
 	display(frame)
 	pose.modulate = Color.WHITE
+	if phase == "windup" and unblockable:
+		var glow := 0.5+0.5*sin(age*22) if duel.fx else 1.0
+		pose.modulate = Color.WHITE.lerp(UNBLOCKABLE_GLOW,0.6+0.4*glow)
 	if phase in ["stagger","executed"]:
 		var pulse := 0.5+0.5*sin(age*14) if duel.fx else 1.0
 		pose.modulate = Color.WHITE.lerp(STAGGER_GLOW,0.55+0.45*pulse)
 	if flash > 0 and duel.fx:
 		pose.modulate = Color(2.6,2.6,2.6) if flash > FLASH_TIME-WHITE_FLASH else Color(1.55,0.61,0.48)
 	queue_redraw()
+
+# Escolha do próximo ataque do Soldado conforme o estado do herói.
+func plan_soldier(duel) -> void:
+	reach = 112
+	var choice := "single"
+	if not opened:
+		opened = true
+		tactics.remember(choice)
+	else:
+		if duel.action == "guard" and tactics.chance(HESITATE_CHANCE):
+			retreat_time = HESITATE_TIME
+			change("hesitate")
+			return
+		var weights := SOLDIER_WEIGHTS.duplicate()
+		if pressured:
+			weights.combo2 *= 2.0
+			weights.combo3 *= 2.5
+			weights.feint = 0.0
+		if duel.action == "guard":
+			weights.unblockable *= 3.0
+			weights.delayed *= 1.5
+		choice = tactics.choose(weights)
+	begin_pattern(choice)
+	if unblockable:
+		duel.audio.warn()
+
+func begin_pattern(choice: String) -> void:
+	pattern = choice
+	warning = SOLDIER_WARNING[choice]
+	combo_left = {"combo2":1,"combo3":2}.get(choice,0)
+	damage = SOLDIER_DAMAGE.get(choice,SOLDIER_DAMAGE.combo if combo_left>0 else SOLDIER_DAMAGE.single)
+	change("windup")
+	unblockable = choice == "unblockable"
+
+func plan_archer() -> void:
+	reach = 112
+	var choice := "single"
+	if not opened:
+		opened = true
+		tactics.remember(choice)
+	else:
+		choice = tactics.choose(ARCHER_WEIGHTS)
+	pattern = choice
+	warning = ARCHER_WARNING
+	change("windup")
+	combo_left = 1 if choice == "double" else 0
+
+func plan_archer_shove() -> void:
+	pattern = "shove"
+	warning = ARCHER_SHOVE_WARNING
+	reach = 95
+	damage = ARCHER_SHOVE_DAMAGE
+	opened = true
+	change("windup")
+
+# Mira prevendo onde o herói estará quando a flecha chegar. Duas flechas podem voar juntas.
+func shoot(hero: CharacterBody2D) -> void:
+	var travel := absf(hero.position.x-position.x)/ARROW_SPEED
+	var target := hero.position+hero.velocity*travel*LEAD
+	if absf(target.x-position.x) < 40 or signf(target.x-position.x) != facing:
+		target = hero.position
+	var aim := target-position
+	var distance := absf(aim.x)
+	var heading := Vector2(facing,clampf((aim.y+15)/maxf(distance,40),-0.65,0.65)).normalized()*ARROW_SPEED
+	var start := position+Vector2(30*facing,-82)
+	if flight == Vector2.ZERO:
+		arrow = start
+		flight = heading
+	else:
+		arrow_b = start
+		flight_b = heading
 
 func display(frame: int) -> void:
 	if kind == SOLDIER:
@@ -227,10 +391,11 @@ func display(frame: int) -> void:
 func _draw() -> void:
 	if phase == "dead":
 		return
-	if flight != Vector2.ZERO:
-		var tip := arrow-position
-		draw_line(tip,tip-flight*0.16,Color("ff9e4d"),4,true)
-		draw_line(tip,tip-flight*0.075,Color.WHITE,3,true)
+	for shot in [[arrow,flight],[arrow_b,flight_b]]:
+		if shot[1] != Vector2.ZERO:
+			var tip: Vector2 = shot[0]-position
+			draw_line(tip,tip-shot[1]*0.16,Color("ff9e4d"),4,true)
+			draw_line(tip,tip-shot[1]*0.075,Color.WHITE,3,true)
 	if heavy and phase == "strike":
 		var alpha := clampf(1-age/0.16,0,1)
 		for i in 6:
@@ -240,5 +405,7 @@ func _draw() -> void:
 		var ring := 0.5+0.5*sin(age*9)
 		draw_arc(Vector2(0,-70),46+ring*8,0,TAU,32,Color(1,0.82,0.36,0.35+0.4*ring),4,true)
 	# A identificação e a vida ficam na interface, acima da área jogável.
-	if phase=="windup" and kind!=ARCHER:
-		draw_rect(Rect2(minf(0,facing*reach),-6,reach,4),Color("f59b46"))
+	if phase=="windup" and (kind!=ARCHER or pattern=="shove"):
+		draw_rect(Rect2(minf(0,facing*reach),-6,reach,4),Color("ff3b30") if unblockable else Color("f59b46"))
+		if unblockable:
+			draw_rect(Rect2(minf(0,facing*reach),-12,reach,3),Color(1,0.25,0.2,0.5+0.5*sin(age*22)))
