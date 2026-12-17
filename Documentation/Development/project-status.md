@@ -9,6 +9,6 @@
 - **Pendências e riscos** — [limitações](../Testing/known-issues.md). Confirmar instalação e entrada simultânea, recortes, reentrada, latência, estabilidade e desempenho no POCO F6. M01 aguarda aceite físico.
 - **Após autorização da Fase 3** — revisar licenças, poses, escalas, pivôs e integração de SpriteFrames conforme [manifesto](art/asset-manifest.md). Preservar a cápsula e lógica de movimento. Não iniciar automaticamente.
 
-- **Combate 0.4.2** — plano em 4 etapas (peso, postura/execução, IA, chefe em 3 fases). Etapa 1 entregue em development/ecos-0.4.2: pausa de impacto, tremor, empurrão, faíscas, sangue em pool, câmera lenta no golpe final, recuo e vibração por golpe, constantes no topo de combat/duel.gd e combat/sentinel.gd. Aguardar teste no celular e autorização para a Etapa 2.
+- **Combate 0.4.2** — plano em 4 etapas (peso, postura/execução, IA, chefe em 3 fases). Etapa 1 entregue em development/ecos-0.4.2: pausa de impacto, tremor, empurrão, faíscas, sangue em pool, câmera lenta no golpe final, recuo e vibração por golpe, constantes no topo de combat/duel.gd e combat/sentinel.gd. Etapa 2 entregue: postura em combat/vitals.gd, cambaleio dourado e execução, esquiva perfeita com bônus, barra de postura e aviso "Executar". Aguardar teste no celular e autorização para a Etapa 3.
 
 Ao retomar, conferir branch, Git e instruções locais antes de editar.

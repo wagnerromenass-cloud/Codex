@@ -3,29 +3,29 @@ extends Node2D
 const CHARGE := 0.38
 const COST := {"light":13,"follow":15,"heavy":32,"dodge":24,"finish":19,"counter":10}
 const DAMAGE := {"light":21,"follow":29,"heavy":46,"finish":38,"counter":58}
-const STARTUP := {"light":0.065,"follow":0.08,"heavy":0.14,"finish":0.13,"counter":0.055}
-const DURATION := {"light":0.39,"follow":0.47,"heavy":0.69,"hurt":0.28,"dodge":0.36,"finish":0.56,"counter":0.43,"heal":0.5}
+const STARTUP := {"light":0.065,"follow":0.08,"heavy":0.14,"finish":0.13,"counter":0.055,"execute":0.30}
+const DURATION := {"light":0.39,"follow":0.47,"heavy":0.69,"hurt":0.28,"dodge":0.36,"finish":0.56,"counter":0.43,"heal":0.5,"execute":0.85}
 
 # Peso dos golpes. Todos os números de sensação ficam aqui para ajuste fino.
 # Pausa de impacto (s de jogo) por golpe; "hurt", "block" e "parry" valem para golpes recebidos.
 const HITSTOP := {"light":0.05,"follow":0.06,"finish":0.09,"heavy":0.12,"counter":0.16,
-	"hurt":0.08,"block":0.045,"parry":0.10}
+	"hurt":0.08,"block":0.045,"parry":0.10,"execute":0.18}
 const HITSTOP_KILL := 0.20
 # Tremor da câmera em pixels; decai exponencialmente (SHAKE_DECAY por segundo).
 const SHAKE := {"light":4.0,"follow":6.0,"finish":10.0,"heavy":16.0,"counter":20.0,
-	"hurt":11.0,"block":5.0,"parry":9.0}
+	"hurt":11.0,"block":5.0,"parry":9.0,"execute":26.0}
 const SHAKE_KILL := 24.0
 const SHAKE_DECAY := 11.0
 # Empurrão do inimigo (px). Parte é imediata, o resto desliza; a Sentinela resiste.
-const SHOVE := {"light":14.0,"follow":20.0,"finish":42.0,"heavy":72.0,"counter":88.0}
+const SHOVE := {"light":14.0,"follow":20.0,"finish":42.0,"heavy":72.0,"counter":88.0,"execute":60.0}
 # Vibração do celular (ms).
-const BUZZ := {"light":20,"follow":24,"finish":34,"heavy":45,"counter":60,"hurt":50,"block":18,"parry":40}
+const BUZZ := {"light":20,"follow":24,"finish":34,"heavy":45,"counter":60,"hurt":50,"block":18,"parry":40,"execute":80}
 const BUZZ_KILL := 70
 # Faíscas: escala do desenho por golpe. Sangue: gotas por golpe.
 const SPARK_SIZE := {"light":1.0,"follow":1.1,"finish":1.35,"heavy":1.8,"counter":1.9,
-	"hurt":1.0,"block":0.8,"parry":1.4}
+	"hurt":1.0,"block":0.8,"parry":1.4,"execute":2.2}
 const SPARK_TIME := 0.16
-const BLOOD := {"light":4,"follow":5,"finish":8,"heavy":11,"counter":12,"hurt":4}
+const BLOOD := {"light":4,"follow":5,"finish":8,"heavy":11,"counter":12,"hurt":4,"execute":14}
 const BLOOD_KILL := 16
 const BLOOD_POOL := 40
 const BLOOD_GRAVITY := 1500.0
@@ -38,6 +38,20 @@ const KILL_ZOOM := 1.14
 # Recuo do herói no golpe pesado (velocidade inicial em px/s, decai rápido).
 const RECOIL := 260.0
 const RECOIL_DECAY := 14.0
+
+# Postura causada por golpe. Defesa precisa também desequilibra.
+const POSTURE := {"light":10.0,"follow":12.0,"finish":20.0,"heavy":38.0,"counter":45.0}
+const PARRY_POSTURE := 30.0
+# Execução: alcance, momento do golpe, duração, dano (fração da vida máxima) e efeitos.
+const EXECUTE_RANGE := 150.0
+const EXECUTE_HIT := 0.30
+const EXECUTE_RATIO := [0.35,0.35,0.18]
+const EXECUTE_SLOWMO := 0.30
+# Esquiva perfeita: janela no início da esquiva, câmera lenta curta e bônus no próximo ataque.
+const PERFECT_DODGE := 0.12
+const DODGE_SLOWMO := 0.25
+const FOCUS_TIME := 0.8
+const FOCUS_BONUS := 1.5
 var stats := preload("res://combat/vitals.gd").new()
 var foe := preload("res://combat/sentinel.gd").new()
 var pose := preload("res://combat/pose.gd").new()
@@ -66,6 +80,10 @@ var shake := 0.0
 var kick := 0.0
 var slowmo := 0.0
 var slowmo_left := 0.0
+var slowmo_zoom := false
+var focus := 0.0
+var boost := false
+var struck := false
 var blood_at := PackedVector2Array()
 var blood_speed := PackedVector2Array()
 var blood_life := PackedFloat32Array()
@@ -87,8 +105,14 @@ func _ready() -> void:
 	blood_floor.resize(BLOOD_POOL)
 
 func begin(next: String) -> void:
+	if next in ["charge","counter","execute"]:
+		boost = focus > 0
+		focus = 0
+	elif not DAMAGE.has(next):
+		boost = false
 	action = next
 	age = 0
+	struck = false
 	blade.reset()
 	chain = false
 
@@ -96,6 +120,8 @@ func reset() -> void:
 	begin("free")
 	flasks = 3
 	riposte = 0
+	focus = 0
+	boost = false
 	freeze = 0
 	dust_time = 0
 	stats.reset()
@@ -131,16 +157,26 @@ func commit(next: String) -> void:
 func receive(incoming: int, amount := 26) -> void:
 	if action == "dead":
 		return
+	if action == "execute":
+		return
 	if action == "dodge" and age < 0.24:
-		message("Esquiva")
+		if age <= PERFECT_DODGE and focus <= 0:
+			focus = FOCUS_TIME
+			message("Esquiva perfeita")
+			if fx:
+				slow(DODGE_SLOWMO,false)
+		else:
+			message("Esquiva")
 		return
 	var blocking := action == "guard" and direction == -incoming
 	if blocking and age <= 0.135 and stats.spend(9):
 		impact(hero.position,"parry")
 		message("Defesa precisa • Ataque!")
 		riposte = 0.65
-		if foe.phase == "strike":
+		if foe.phase == "strike" and not foe.unbalance(PARRY_POSTURE):
 			foe.change("hurt")
+		if foe.phase == "stagger":
+			audio.play("relic")
 	elif blocking and stats.spend(22):
 		impact(hero.position,"block")
 		message("Bloqueio")
@@ -164,6 +200,7 @@ func step(dt: float, axis: float, running: bool) -> bool:
 	audio.mix_combat(dt,danger or (foe.visible and foe.stats.hp>0 and hero.position.distance_to(foe.position)<530))
 	audio.tension(dt,stats.hp)
 	riposte = maxf(0,riposte-dt)
+	focus = maxf(0,focus-dt)
 	dust_time = maxf(0,dust_time-dt)
 	spark_time = maxf(0,spark_time-dt)
 	kick *= exp(-RECOIL_DECAY*dt)
@@ -176,6 +213,10 @@ func step(dt: float, axis: float, running: bool) -> bool:
 		if age > 1.35:
 			get_parent().restart_duel()
 		return false
+	# Executar tem prioridade sobre continuar a sequência, inclusive logo após o golpe que desequilibra.
+	var opening: bool = action in ["free","guard"] or (DAMAGE.has(action) and age > STARTUP[action]+0.1)
+	if opening and Input.is_action_just_pressed("attack") and can_execute():
+		execute()
 	if action in ["light","follow"] and age >= 0.10 and age <= 0.38 and Input.is_action_just_pressed("attack"):
 		chain = true
 	if DAMAGE.has(action) and age > STARTUP[action]+0.15 and Input.is_action_just_pressed("dodge") and hero.is_on_floor() and stats.stamina >= COST.dodge:
@@ -209,12 +250,30 @@ func step(dt: float, axis: float, running: bool) -> bool:
 			commit("heavy")
 		elif not Input.is_action_pressed("attack"):
 			commit("light")
+	if action == "execute" and not struck and age >= EXECUTE_HIT:
+		struck = true
+		var amount := ceili(foe.stats.maximum*EXECUTE_RATIO[foe.kind]*(FOCUS_BONUS if boost else 1.0))
+		boost = false
+		var dealt := foe.hit(amount,direction,SHOVE.execute)
+		var fatal: bool = foe.stats.hp==0
+		impact(foe.position,"execute",fatal)
+		bleed(foe.position,BLOOD_KILL if fatal else BLOOD.execute,direction,foe.position.y)
+		audio.cue("toll")
+		if fx:
+			slow(EXECUTE_SLOWMO,true)
+		message("Vitória" if fatal else "Execução  −%d" % dealt)
 	if DAMAGE.has(action):
 		var active: float = age - STARTUP[action]
 		var reach := 99 if action in ["heavy","follow","finish"] else 114
 		if active >= 0 and active < 0.14 and foe.stats.hp > 0:
 			if blade.strike(hero.position,direction,reach,foe.position,foe.body):
-				var dealt := foe.hit(DAMAGE[action],direction,SHOVE[action])
+				var amount: int = DAMAGE[action]
+				if boost:
+					amount = ceili(amount*FOCUS_BONUS)
+					boost = false
+				var dealt := foe.hit(amount,direction,SHOVE[action],POSTURE[action])
+				if foe.phase == "stagger" and foe.age == 0:
+					audio.play("relic")
 				var fatal: bool = foe.stats.hp==0
 				impact(foe.position,action,fatal)
 				bleed(foe.position,BLOOD_KILL if fatal else BLOOD[action],direction,foe.position.y)
@@ -231,8 +290,24 @@ func step(dt: float, axis: float, running: bool) -> bool:
 	stats.recover(dt,hero.is_on_floor() and action=="free" and not sprint)
 	return sprint
 
+func can_execute() -> bool:
+	if not foe.exposed() or not hero.is_on_floor():
+		return false
+	var gap: Vector2 = foe.position-hero.position
+	return absf(gap.x) <= EXECUTE_RANGE and absf(gap.y) < 75
+
+# Execução: herói invulnerável, câmera lenta e golpe pesado com dano fixo pela vida máxima.
+func execute() -> void:
+	direction = 1 if foe.position.x >= hero.position.x else -1
+	hero.facing = direction
+	begin("execute")
+	foe.change("executed")
+	audio.play("swing")
+	message("Execução")
+
 # Antecipação, arco de contato e retorno à guarda. O golpe final vem por cima.
 const SEQUENCES := {
+	"execute":[8,9,10,11,4],
 	"light":[0,1,2,3,12], "follow":[4,5,6,7,13], "finish":[8,9,10,11,4],
 	"heavy":[9,9,10,11,4], "counter":[14,1,2,3,12]}
 
@@ -272,7 +347,11 @@ func impact(at: Vector2, kind := "light", fatal := false) -> void:
 	if fx:
 		shake = maxf(shake,SHAKE_KILL if fatal else SHAKE.get(kind,4.0))
 		if fatal:
-			slowmo = SLOWMO_TIME
+			slow(SLOWMO_TIME,true)
+
+func slow(duration: float, zoom: bool) -> void:
+	slowmo = maxf(slowmo,duration)
+	slowmo_zoom = slowmo_zoom or zoom
 
 # Respingos curtos que caem até o chão. Pool fixo, sem criar nós.
 func bleed(at: Vector2, count: int, direction: int, ground: float) -> void:
@@ -311,6 +390,9 @@ func _process(delta: float) -> void:
 		slowmo_left = slowmo
 		slowmo = 0
 		Engine.time_scale = SLOWMO_SCALE
+	elif slowmo > 0 and freeze <= 0:
+		slowmo_left = maxf(slowmo_left,slowmo)
+		slowmo = 0
 	elif slowmo_left > 0:
 		slowmo_left -= real
 		if slowmo_left <= 0:
@@ -319,10 +401,11 @@ func _process(delta: float) -> void:
 func calm() -> void:
 	slowmo = 0
 	slowmo_left = 0
+	slowmo_zoom = false
 	Engine.time_scale = 1.0
 
 func zooming() -> bool:
-	return slowmo > 0 or slowmo_left > 0
+	return slowmo_zoom and (slowmo > 0 or slowmo_left > 0)
 
 func _exit_tree() -> void:
 	calm()
@@ -360,7 +443,7 @@ func _draw() -> void:
 			draw_rect(Rect2(at-Vector2(4,1),Vector2(8,2)),Color(BLOOD_COLOR,alpha*0.8))
 		else:
 			draw_line(at,at-blood_speed[k]*0.018,Color(BLOOD_COLOR,alpha),3.5,true)
-	if DAMAGE.has(action):
+	if DAMAGE.has(action) or action == "execute":
 		var t: float = (age-STARTUP[action])/0.16
 		if t >= 0 and t < 1:
 			var center: Vector2 = hero.position-Vector2(0,68)

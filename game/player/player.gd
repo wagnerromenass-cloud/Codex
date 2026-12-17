@@ -48,7 +48,7 @@ func _physics_process(dt: float) -> void:
 		velocity.x = advance_attack()+duel.kick
 	if duel.action == "dodge":
 		velocity.x = duel.direction * (575 if duel.age < 0.24 else 140)
-	elif duel.action in ["dead","hurt"]:
+	elif duel.action in ["dead","hurt","execute"]:
 		velocity.x = 0
 	if axis:
 		facing = int(signf(axis))

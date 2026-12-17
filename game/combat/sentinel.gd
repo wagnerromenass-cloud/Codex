@@ -7,6 +7,10 @@ const SHOVE_GLIDE := 13.0
 const BOSS_RESIST := 0.5
 const WHITE_FLASH := 0.06
 const FLASH_TIME := 0.14
+# Postura máxima por tipo (soldado, arqueiro, Sentinela) e duração do cambaleio (s).
+const POISE := [100.0,70.0,240.0]
+const STAGGER_TIME := 1.6
+const STAGGER_GLOW := Color(1.75,1.4,0.55)
 const TITLES := ["Soldado Corrompido","Arqueiro das Ruínas","Sentinela das Ruínas"]
 enum {SOLDIER, ARCHER, BOSS}
 var stats := preload("res://combat/vitals.gd").new()
@@ -42,6 +46,7 @@ func deploy(role: int, at: Vector2, limits: Vector2) -> void:
 	lane = limits
 	patrol = true
 	stats.maximum = [100,76,380][role]
+	stats.poise_max = POISE[role]
 	stats.reset()
 	facing = -1
 	flash = 0
@@ -57,7 +62,8 @@ func change(next: String) -> void:
 	phase = next
 	blade.reset()
 
-func hit(amount: int, direction: int, shove := 10.0) -> int:
+func hit(amount: int, direction: int, shove := 10.0, strain := 0.0) -> int:
+	var executed := phase == "executed"
 	if kind == BOSS and phase in ["idle","windup"] and direction == -facing and amount < 40:
 		amount = ceili(amount*0.22)
 	stats.damage(amount)
@@ -69,15 +75,39 @@ func hit(amount: int, direction: int, shove := 10.0) -> int:
 	if stats.hp == 0:
 		change("dead")
 		flight = Vector2.ZERO
+	elif executed:
+		stats.poise = 0
+		change("hurt")
+	elif phase == "stagger":
+		pass
+	elif stats.strain(strain):
+		stagger()
 	elif (kind != BOSS and (amount >= 40 or phase == "idle")) or amount >= 58:
 		change("hurt")
 	return amount
+
+func stagger() -> void:
+	change("stagger")
+	flight = Vector2.ZERO
+	stats.poise = stats.poise_max
+
+# Postura extra sem dano (defesa precisa). Retorna verdadeiro se cambaleou.
+func unbalance(amount: float) -> bool:
+	if phase in ["stagger","executed","dead"] or not stats.strain(amount):
+		return false
+	stagger()
+	return true
+
+func exposed() -> bool:
+	return visible and phase == "stagger" and stats.hp > 0
 
 func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 	if not visible:
 		return
 	age += dt
 	flash = maxf(0,flash-dt)
+	if phase not in ["stagger","executed"]:
+		stats.settle(dt)
 	if drift != 0:
 		var glide := drift*(1-exp(-SHOVE_GLIDE*dt))
 		drift -= glide
@@ -157,10 +187,23 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 			frame = 13 if age < 0.13 else 12
 			if age >= 0.32:
 				change("rest")
+		"stagger":
+			frame = 13
+			if age >= STAGGER_TIME:
+				stats.poise = 0
+				change("idle")
+		"executed":
+			frame = 13
+			if age >= 2.0:
+				stats.poise = 0
+				change("idle")
 		"dead":
 			frame = 14 if age < 0.32 else 15
 	display(frame)
 	pose.modulate = Color.WHITE
+	if phase in ["stagger","executed"]:
+		var pulse := 0.5+0.5*sin(age*14) if duel.fx else 1.0
+		pose.modulate = Color.WHITE.lerp(STAGGER_GLOW,0.55+0.45*pulse)
 	if flash > 0 and duel.fx:
 		pose.modulate = Color(2.6,2.6,2.6) if flash > FLASH_TIME-WHITE_FLASH else Color(1.55,0.61,0.48)
 	queue_redraw()
@@ -177,7 +220,7 @@ func display(frame: int) -> void:
 			frame = 11 if heavy else 10
 		elif phase == "strike":
 			frame = 13 if heavy else 12
-		elif phase == "hurt":
+		elif phase in ["hurt","stagger","executed"]:
 			frame = 14
 		pose.show_watch(frame,facing)
 
@@ -193,6 +236,9 @@ func _draw() -> void:
 		for i in 6:
 			var base := Vector2(facing*(60+i*26),-2)
 			draw_line(base,base+Vector2(facing*14,-(64-i*6)*alpha),Color(1,0.62,0.34,alpha),7,true)
+	if phase == "stagger":
+		var ring := 0.5+0.5*sin(age*9)
+		draw_arc(Vector2(0,-70),46+ring*8,0,TAU,32,Color(1,0.82,0.36,0.35+0.4*ring),4,true)
 	# A identificação e a vida ficam na interface, acima da área jogável.
 	if phase=="windup" and kind!=ARCHER:
 		draw_rect(Rect2(minf(0,facing*reach),-6,reach,4),Color("f59b46"))

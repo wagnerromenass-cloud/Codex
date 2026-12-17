@@ -61,3 +61,11 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - NOVOS CASOS — pausa de impacto por golpe (leve 0,05 s, pesado 0,12 s, final 0,20 s), tremor proporcional, empurrão imediato + deslize, resistência da Sentinela (metade), câmera lenta do golpe final que começa e termina, pool fixo de respingos e opção "Efeitos" reduzida sem tremor, sangue nem câmera lenta.
 - AJUSTES DE TESTE — "one strike" e "boss exposed" esperam 3–4 quadros a mais porque a pausa de impacto do golpe recebido congela o inimigo. A troca de onda no capítulo agora espera a condição em vez de um número fixo de quadros.
 - NÃO EXECUTADO — sensação no celular, vibração real e desempenho no POCO F6. Exige teste físico com o APK do workflow Ecos Android.
+
+## Combate · Etapa 2 — postura e execução (0.4.2)
+
+- APROVADO — ci/check.sh com Godot 4.7.2 oficial: smoke 44/0, duelo 46/0 e capítulo 268/0, a 30 e 60 quadros simulados.
+- NOVOS CASOS — postura sobe por golpe, segura por 1,5 s e depois desce; postura cheia causa cambaleio; execução começa, deixa o herói invulnerável, causa 35% da vida do comum e 18% da Sentinela e termina com a escala de tempo restaurada; cambaleio termina sozinho; defesa precisa desequilibra; esquiva perfeita ativa câmera lenta curta e +50% no próximo golpe.
+- CORREÇÃO DURANTE O TESTE — atacar logo após o golpe que desequilibra continuava a sequência em vez de executar. Execução passou a ter prioridade.
+- AJUSTE DE TESTE — "end invulnerability" espera mais quadros porque a esquiva perfeita agora desacelera o tempo.
+- NÃO EXECUTADO — sensação e legibilidade no celular.

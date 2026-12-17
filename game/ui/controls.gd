@@ -275,6 +275,8 @@ func draw_combat(origin: Vector2) -> void:
 	var status: String = duel.notice if duel.notice_time>0 else ""
 	if duel.action=="charge":
 		status = "Carregando…"
+	if duel.can_execute() and duel.action != "execute":
+		status = ("Atacar" if touch_mode else "Ataque")+"  •  Executar"
 	if duel.action=="dead":
 		status = "Derrota   •   Reiniciando"
 	if duel.foe.stats.hp==0 and not get_parent().chapter:
@@ -311,8 +313,16 @@ func draw_quest(chapter, origin: Vector2) -> void:
 		pad.draw_rect(Rect2(anchor+Vector2(2,2),Vector2(376.0*enemy.stats.hp/enemy.stats.maximum,6)),Color("d45943"))
 		if enemy.phase=="windup":
 			pad.draw_rect(Rect2(anchor+Vector2(0,10),Vector2(380*enemy.age/enemy.warning,5)),Color("ffd07c"))
+		# Postura: barra fina abaixo da vida; acende inteira quando o inimigo cambaleia.
+		var poise: float = enemy.stats.poise/enemy.stats.poise_max
+		if poise > 0:
+			pad.draw_rect(Rect2(anchor+Vector2(0,16),Vector2(380,4)),Color("15131dc0"))
+			var tone := Color("fff0b8") if enemy.phase=="stagger" else Color("d9a54a")
+			pad.draw_rect(Rect2(anchor+Vector2(190*(1-poise),16),Vector2(380*poise,4)),tone)
 		var hint := ""
-		if enemy.phase=="windup":
+		if enemy.phase=="stagger":
+			hint = "Executar"
+		elif enemy.phase=="windup":
 			hint = ["Golpe iminente","Flecha a caminho","Impacto pesado" if enemy.heavy else "Golpe rápido"][enemy.kind]
 		elif enemy.kind==2:
 			hint = "Guarda" if enemy.phase=="idle" else "Abertura"
