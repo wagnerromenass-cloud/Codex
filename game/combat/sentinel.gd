@@ -1,6 +1,12 @@
 extends Node2D
 
 const START := Vector2(790,560)
+# Reação ao golpe: parte do empurrão é imediata, o resto desliza. A Sentinela resiste.
+const SHOVE_NOW := 0.45
+const SHOVE_GLIDE := 13.0
+const BOSS_RESIST := 0.5
+const WHITE_FLASH := 0.06
+const FLASH_TIME := 0.14
 const TITLES := ["Soldado Corrompido","Arqueiro das Ruínas","Sentinela das Ruínas"]
 enum {SOLDIER, ARCHER, BOSS}
 var stats := preload("res://combat/vitals.gd").new()
@@ -20,6 +26,7 @@ var warning := 0.65
 var reach := 112
 var arrow := Vector2.ZERO
 var flight := Vector2.ZERO
+var drift := 0.0
 
 func _ready() -> void:
 	add_child(pose)
@@ -38,6 +45,7 @@ func deploy(role: int, at: Vector2, limits: Vector2) -> void:
 	stats.reset()
 	facing = -1
 	flash = 0
+	drift = 0
 	heavy = false
 	flight = Vector2.ZERO
 	change("idle")
@@ -49,13 +57,15 @@ func change(next: String) -> void:
 	phase = next
 	blade.reset()
 
-func hit(amount: int, direction: int) -> int:
+func hit(amount: int, direction: int, shove := 10.0) -> int:
 	if kind == BOSS and phase in ["idle","windup"] and direction == -facing and amount < 40:
 		amount = ceili(amount*0.22)
 	stats.damage(amount)
-	flash = 0.11
-	if kind != BOSS:
-		position.x = clampf(position.x+direction*10,lane.x,lane.y)
+	flash = FLASH_TIME
+	if kind == BOSS:
+		shove *= BOSS_RESIST
+	position.x = clampf(position.x+direction*shove*SHOVE_NOW,lane.x,lane.y)
+	drift = direction*shove*(1-SHOVE_NOW)
 	if stats.hp == 0:
 		change("dead")
 		flight = Vector2.ZERO
@@ -68,6 +78,12 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 		return
 	age += dt
 	flash = maxf(0,flash-dt)
+	if drift != 0:
+		var glide := drift*(1-exp(-SHOVE_GLIDE*dt))
+		drift -= glide
+		position.x = clampf(position.x+glide,lane.x,lane.y)
+		if absf(drift) < 0.5:
+			drift = 0
 	var aim := hero.position-position
 	var distance := absf(aim.x)
 	if distance > 930 and phase == "idle" and flight == Vector2.ZERO:
@@ -144,7 +160,9 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 		"dead":
 			frame = 14 if age < 0.32 else 15
 	display(frame)
-	pose.modulate = Color(1.55,0.61,0.48) if flash > 0 and duel.fx else Color.WHITE
+	pose.modulate = Color.WHITE
+	if flash > 0 and duel.fx:
+		pose.modulate = Color(2.6,2.6,2.6) if flash > FLASH_TIME-WHITE_FLASH else Color(1.55,0.61,0.48)
 	queue_redraw()
 
 func display(frame: int) -> void:

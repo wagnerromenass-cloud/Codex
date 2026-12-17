@@ -40,6 +40,34 @@ func touch(id: int, key: String, down: bool) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
+func weight_checks() -> void:
+	await setup_fight()
+	duel.impact(foe.position,"light")
+	check(is_equal_approx(duel.freeze,0.05) and duel.shake==duel.SHAKE.light,"light weight")
+	duel.impact(foe.position,"heavy")
+	check(is_equal_approx(duel.freeze,0.12) and duel.shake==duel.SHAKE.heavy,"heavy weight")
+	duel.impact(foe.position,"counter",true)
+	check(is_equal_approx(duel.freeze,duel.HITSTOP_KILL) and duel.slowmo>0,"fatal weight")
+	duel.calm()
+	var x0: float = foe.position.x
+	foe.hit(1,1,duel.SHOVE.heavy)
+	check(is_equal_approx(foe.position.x-x0,duel.SHOVE.heavy*foe.SHOVE_NOW) and foe.drift>0,"shove")
+	foe.deploy(2,Vector2(x0,foe.position.y),Vector2(50,1500))
+	foe.hit(1,1,duel.SHOVE.heavy)
+	check(is_equal_approx(foe.position.x-x0,duel.SHOVE.heavy*foe.SHOVE_NOW*foe.BOSS_RESIST),"boss resists")
+	duel.fx = false
+	duel.shake = 0
+	duel.impact(foe.position,"heavy",true)
+	duel.bleed(foe.position,10,1,foe.position.y)
+	var drops := 0
+	for life in duel.blood_life:
+		drops += int(life>0)
+	await steps(3)
+	check(duel.shake==0 and duel.slowmo==0 and Engine.time_scale==1.0 and drops==0,"reduced effects")
+	duel.fx = true
+	world.restart_duel()
+	await steps(4)
+
 func run_checks() -> void:
 	root.size = Vector2i(1280,720)
 	world = load("res://lab/course.tscn").instantiate()
@@ -51,7 +79,7 @@ func run_checks() -> void:
 	await setup_fight()
 	await steps(8)
 	check(foe.phase=="windup" and duel.stats.hp==100,"warning")
-	await steps(44)
+	await steps(48)
 	check(duel.stats.hp==74 and foe.phase=="rest","one strike")
 	await setup_fight()
 	await tap()
@@ -109,8 +137,15 @@ func run_checks() -> void:
 	await tap()
 	await steps(20)
 	check(foe.phase=="dead" and foe.stats.hp==0,"kill")
+	check(Engine.time_scale==duel.SLOWMO_SCALE and duel.zooming(),"kill slow motion")
+	var drops := 0
+	for life in duel.blood_life:
+		drops += int(life>0)
+	check(drops>=duel.BLOOD.light and duel.blood_life.size()==duel.BLOOD_POOL,"blood pool")
 	await steps(90)
 	check(duel.stats.hp==100 and foe.phase=="dead","no posthumous hit")
+	check(Engine.time_scale==1.0 and not duel.zooming(),"slow motion ends")
+	await weight_checks()
 	await setup_fight()
 	duel.stats.hp=1
 	await steps(45)

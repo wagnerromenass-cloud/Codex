@@ -78,9 +78,10 @@ func combat() -> void:
 	check(foe.hit(21,1)==5,"shield")
 	await steps(6)
 	check(foe.heavy and foe.phase=="windup","heavy")
-	await steps(72)
+	# A pausa de impacto do golpe recebido atrasa a Sentinela em poucos quadros.
+	await steps(76)
 	check(duel.stats.hp==60 and foe.phase=="rest" and foe.hit(21,1)==21,"boss exposed")
-	await steps(87)
+	await steps(83)
 	check(not foe.heavy and foe.phase=="windup","second pattern")
 	await steps(40)
 	check(duel.stats.hp==34,"second hit")
@@ -271,7 +272,11 @@ func run() -> void:
 				continue
 			check(chapter.wave==j and foe.kind==route.foes[j],"wave")
 			foe.hit(500,1)
-			await steps(44)
+			# Espera a troca de adversário; pausas de impacto de flechas em voo podem atrasá-la.
+			for wait in 70:
+				await steps(1)
+				if chapter.wave!=j:
+					break
 		check(chapter.wave==3 and not foe.visible,"clear")
 		chapter.place(2652)
 		await steps(6)

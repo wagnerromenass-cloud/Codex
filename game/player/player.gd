@@ -45,7 +45,7 @@ func _physics_process(dt: float) -> void:
 	var accel := 2300.0 if is_on_floor() else 1360.0
 	velocity.x = move_toward(velocity.x, target, accel * dt)
 	if duel.DAMAGE.has(duel.action):
-		velocity.x = advance_attack()
+		velocity.x = advance_attack()+duel.kick
 	if duel.action == "dodge":
 		velocity.x = duel.direction * (575 if duel.age < 0.24 else 140)
 	elif duel.action in ["dead","hurt"]:

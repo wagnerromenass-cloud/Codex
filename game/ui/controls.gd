@@ -147,6 +147,7 @@ func _notification(what: int) -> void:
 func toggle_pause() -> void:
 	clear_touches()
 	$"../Player".clear_input()
+	duel.calm()
 	get_tree().paused = not get_tree().paused
 	menu.visible = get_tree().paused
 	var chapter = get_parent().chapter

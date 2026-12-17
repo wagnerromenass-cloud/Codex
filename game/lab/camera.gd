@@ -2,6 +2,8 @@ extends Camera2D
 
 @export_range(0.8, 1.5) var magnification := 1.0
 @export var lead := 112.0
+var quake := 0.0
+var framing := Vector2.ONE
 @onready var player: CharacterBody2D = $"../Player"
 
 func _ready() -> void:
@@ -13,6 +15,7 @@ func fit() -> void:
 	var screen := get_viewport_rect().size
 	var bounds := Vector2(limit_right - limit_left, limit_bottom - limit_top)
 	zoom = Vector2.ONE * maxf(magnification, maxf(screen.x / bounds.x, screen.y / bounds.y))
+	framing = zoom
 
 func snap() -> void:
 	position = player.position - Vector2(0, 188)
@@ -26,11 +29,21 @@ func _physics_process(dt: float) -> void:
 		if chapter.duel.fx and chapter.journal.section==9 and chapter.wave==2:
 			target = 1.09 if close else 1.0
 		zoom = zoom.lerp(Vector2.ONE*magnification*target,1-exp(-dt*2.2))
+	# Aproximação breve no golpe final.
+	var duel = $"../Duel"
+	var base: Vector2 = Vector2.ONE*magnification if chapter else framing
+	if duel.fx and duel.zooming():
+		zoom = zoom.lerp(base*duel.KILL_ZOOM,1-exp(-dt*9))
+	elif not chapter and zoom != framing:
+		zoom = zoom.lerp(framing,1-exp(-dt*4))
+		if zoom.distance_to(framing) < 0.002:
+			zoom = framing
 	position.x = player.position.x + clampf(player.velocity.x / 415.0, -1, 1) * lead
 	position.y = lerpf(position.y, minf(player.position.y, 620) - 188, 1 - exp(-5 * dt))
-	var duel = $"../Duel"
 	offset = Vector2.ZERO
 	if chapter and duel.fx and chapter.peril.tremor>0:
 		offset.y = sin(122*chapter.peril.tremor)*chapter.peril.tremor*19
-	if duel.fx and duel.spark_time > 0:
-		offset = Vector2.from_angle(duel.spark_time*127)*duel.spark_time*28
+	# Tremor de combate separado das faíscas: amplitude definida pelo golpe, decaimento rápido.
+	if duel.fx and duel.shake > 0:
+		quake += dt
+		offset += Vector2(sin(quake*97),cos(quake*131))*duel.shake

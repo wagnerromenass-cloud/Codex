@@ -54,3 +54,10 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - VALIDAÇÃO ESTÁTICA — captura do jogo em execução gráfica Linux, Compatibility, 1280×720 com HUD móvel ativado. Arcos, capa vermelha e posições dos controles seguem a composição de REF01. Materiais e anatomia são provisórios.
 - NÃO EXECUTADO — instalação em dispositivo, teste de toque físico, medição térmica, consumo e desempenho real. Não declarar M01 aceito no POCO F6 antes dessa etapa.
 - CI — execução 49717997369 falhou por sdkmanager ausente do PATH e 49718139005 por diretório pai ausente. Após baixar pacotes oficiais com hashes e criar diretórios, a [execução 49718249583](https://github.com/wagnerromenass-cloud/Codex/actions/runs/49718249583) passou no commit e743d7f. [APK de CI e checksum próprio](https://github.com/wagnerromenass-cloud/Codex/actions/runs/49718249583/artifacts/16962749735) e [logs](https://github.com/wagnerromenass-cloud/Codex/actions/runs/49718249583/artifacts/16962864231). A assinatura efêmera da CI pode diferir da local.
+
+## Combate · Etapa 1 — golpes com peso (0.4.2)
+
+- APROVADO — ci/check.sh com Godot 4.7.2.stable.official.ed1daf0bf em nuvem Linux: importação, --check-only de todos os scripts, inicialização, smoke 44/0, duelo 33/0 e capítulo 266/0, a 30 e 60 quadros simulados.
+- NOVOS CASOS — pausa de impacto por golpe (leve 0,05 s, pesado 0,12 s, final 0,20 s), tremor proporcional, empurrão imediato + deslize, resistência da Sentinela (metade), câmera lenta do golpe final que começa e termina, pool fixo de respingos e opção "Efeitos" reduzida sem tremor, sangue nem câmera lenta.
+- AJUSTES DE TESTE — "one strike" e "boss exposed" esperam 3–4 quadros a mais porque a pausa de impacto do golpe recebido congela o inimigo. A troca de onda no capítulo agora espera a condição em vez de um número fixo de quadros.
+- NÃO EXECUTADO — sensação no celular, vibração real e desempenho no POCO F6. Exige teste físico com o APK do workflow Ecos Android.
