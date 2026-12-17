@@ -13,6 +13,8 @@ permissions:
 jobs:
   validate-and-export:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     timeout-minutes: 25
     env:
       XDG_DATA_HOME: ${{ github.workspace }}/.ci-local/data
@@ -60,6 +62,19 @@ jobs:
           unzip -j templates.zip templates/android_debug.apk -d "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
       - name: Exportar e verificar ARM64
         run: bash ci/android.sh
+      # Link direto para o celular: cada push vira uma Release; a mais recente fica em
+      # https://github.com/<dono>/<repo>/releases/latest/download/Ecos.apk
+      - name: Publicar APK para download direto
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="ecos-teste-${GITHUB_SHA::7}"
+          notes="APK de teste da branch $BRANCH, commit $GITHUB_SHA. Toque em Ecos.apk para baixar e instalar no Android."
+          gh release create "$tag" build/Ecos.apk --target "$GITHUB_SHA" --title "Ecos teste ${GITHUB_SHA::7}" --notes "$notes" --latest \
+            || gh release upload "$tag" build/Ecos.apk --clobber
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Ecos-arm64-${{ github.sha }}
