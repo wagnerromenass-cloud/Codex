@@ -52,8 +52,21 @@ const PERFECT_DODGE := 0.12
 const DODGE_SLOWMO := 0.25
 const FOCUS_TIME := 0.8
 const FOCUS_BONUS := 1.5
+# Morte do chefe: câmera lenta longa, tremor, clarão e título de vitória.
+const BOSS_SLOWMO_SCALE := 0.22
+const BOSS_SLOWMO_TIME := 1.1
+const BOSS_SHAKE := 30.0
+const VICTORY_TIME := 4.0
+const VICTORY_FLASH := 0.45
+# Soldado convocado pela Sentinela: tom mais frio para parecer um eco.
+const MINION_TINT := Color(0.72,0.82,1.15)
+const MINION_LINGER := 1.2
 var stats := preload("res://combat/vitals.gd").new()
 var foe := preload("res://combat/sentinel.gd").new()
+var minion := preload("res://combat/sentinel.gd").new()
+var victim = null
+var victory_time := 0.0
+var white_time := 0.0
 var pose := preload("res://combat/pose.gd").new()
 var action := "free"
 var age := 0.0
@@ -81,6 +94,7 @@ var kick := 0.0
 var slowmo := 0.0
 var slowmo_left := 0.0
 var slowmo_zoom := false
+var slowmo_scale := 0.3
 var focus := 0.0
 var boost := false
 var struck := false
@@ -96,6 +110,9 @@ func _ready() -> void:
 	z_index = 2
 	foe.z_index = -2
 	add_child(foe)
+	minion.z_index = -2
+	add_child(minion)
+	minion.dismiss()
 	add_child(audio)
 	hero.add_child(pose)
 	pose.hide()
@@ -126,6 +143,11 @@ func reset() -> void:
 	dust_time = 0
 	stats.reset()
 	foe.reset()
+	minion.dismiss()
+	victim = null
+	victory_time = 0
+	white_time = 0
+	audio.stage(1)
 	notice_time = 0
 	spark_time = 0
 	shake = 0
@@ -210,6 +232,7 @@ func step(dt: float, axis: float, running: bool) -> bool:
 	flow(dt)
 	queue_redraw()
 	notice_time = maxf(0,notice_time-dt)
+	victory_time = maxf(0,victory_time-dt)
 	if action == "dead":
 		if age > 1.35:
 			get_parent().restart_duel()
@@ -251,37 +274,36 @@ func step(dt: float, axis: float, running: bool) -> bool:
 			commit("heavy")
 		elif not Input.is_action_pressed("attack"):
 			commit("light")
-	if action == "execute" and not struck and age >= EXECUTE_HIT:
+	if action == "execute" and not struck and age >= EXECUTE_HIT and victim:
 		struck = true
-		var amount := ceili(foe.stats.maximum*EXECUTE_RATIO[foe.kind]*(FOCUS_BONUS if boost else 1.0))
+		var amount := ceili(victim.stats.maximum*EXECUTE_RATIO[victim.kind]*(FOCUS_BONUS if boost else 1.0))
 		boost = false
-		var dealt := foe.hit(amount,direction,SHOVE.execute)
-		var fatal: bool = foe.stats.hp==0
-		impact(foe.position,"execute",fatal)
-		bleed(foe.position,BLOOD_KILL if fatal else BLOOD.execute,direction,foe.position.y)
+		var dealt := blow(victim,amount,"execute")
 		audio.cue("toll")
-		if fx:
+		if fx and victim.stats.hp > 0:
 			slow(EXECUTE_SLOWMO,true)
-		message("Vitória" if fatal else "Execução  −%d" % dealt)
+		if victim.stats.hp > 0:
+			message("Execução  −%d" % dealt)
 	if DAMAGE.has(action):
 		var active: float = age - STARTUP[action]
 		var reach := 99 if action in ["heavy","follow","finish"] else 114
-		if active >= 0 and active < 0.14 and foe.stats.hp > 0:
-			if blade.strike(hero.position,direction,reach,foe.position,foe.body):
-				var amount: int = DAMAGE[action]
-				if boost:
-					amount = ceili(amount*FOCUS_BONUS)
-					boost = false
-				var dealt := foe.hit(amount,direction,SHOVE[action],POSTURE[action])
-				if foe.phase == "stagger" and foe.age == 0:
-					audio.play("relic")
-				var fatal: bool = foe.stats.hp==0
-				impact(foe.position,action,fatal)
-				bleed(foe.position,BLOOD_KILL if fatal else BLOOD[action],direction,foe.position.y)
-				if action=="heavy":
-					kick = -direction*RECOIL
-				message("Vitória" if fatal else "−%d" % dealt)
+		if active >= 0 and active < 0.14:
+			for target in [foe,minion]:
+				if target.visible and target.stats.hp > 0 and blade.strike(hero.position,direction,reach,target.position,target.body):
+					var amount: int = DAMAGE[action]
+					if boost:
+						amount = ceili(amount*FOCUS_BONUS)
+						boost = false
+					blow(target,amount,action,POSTURE[action])
+					if action=="heavy":
+						kick = -direction*RECOIL
 	foe.advance(dt,hero,self)
+	if minion.visible:
+		if foe.stats.hp == 0 and minion.stats.hp > 0:
+			minion.hit(minion.stats.hp,direction)
+		minion.advance(dt,hero,self)
+		if minion.phase == "dead" and minion.age > MINION_LINGER:
+			minion.dismiss()
 	if stats.stamina >= 25:
 		exhausted = false
 	var sprint := running and axis != 0 and action=="free" and not exhausted
@@ -291,18 +313,61 @@ func step(dt: float, axis: float, running: bool) -> bool:
 	stats.recover(dt,hero.is_on_floor() and action=="free" and not sprint)
 	return sprint
 
+# Aplica um golpe do herói a um inimigo, com todo o peso e a mensagem.
+func blow(target, amount: int, kind: String, strain := 0.0) -> int:
+	var dealt: int = target.hit(amount,direction,SHOVE[kind],strain)
+	if target.phase == "stagger" and target.age == 0:
+		audio.play("relic")
+	var fatal: bool = target.stats.hp==0
+	impact(target.position,kind,fatal)
+	bleed(target.position,BLOOD_KILL if fatal else BLOOD[kind],direction,target.position.y)
+	if fatal and target == foe and foe.kind == foe.BOSS:
+		triumph()
+	elif fatal:
+		message("Vitória" if target == foe else "Eco desfeito")
+	elif kind != "execute":
+		message("−%d" % dealt)
+	return dealt
+
+func triumph() -> void:
+	victory_time = VICTORY_TIME
+	audio.stage(1)
+	if fx:
+		white_time = VICTORY_FLASH
+		shake = maxf(shake,BOSS_SHAKE)
+		slowmo = 0
+		slowmo_left = 0
+		slow(BOSS_SLOWMO_TIME,true,BOSS_SLOWMO_SCALE)
+
+# A Sentinela chama um Soldado Corrompido atrás de si, uma vez.
+func summon(caller) -> void:
+	var x: float = clampf(caller.position.x-caller.facing*caller.boss.SUMMON_OFFSET,caller.lane.x,caller.lane.y)
+	minion.deploy(foe.SOLDIER,Vector2(x,caller.position.y),caller.lane)
+	minion.patrol = false
+	minion.tint = MINION_TINT
+	minion.facing = caller.facing
+	audio.cue("toll")
+	message("Um eco atende ao chamado")
+
+func exposed_target():
+	for target in [foe,minion]:
+		if not target.exposed():
+			continue
+		var gap: Vector2 = target.position-hero.position
+		if absf(gap.x) <= EXECUTE_RANGE and absf(gap.y) < 75:
+			return target
+	return null
+
 func can_execute() -> bool:
-	if not foe.exposed() or not hero.is_on_floor():
-		return false
-	var gap: Vector2 = foe.position-hero.position
-	return absf(gap.x) <= EXECUTE_RANGE and absf(gap.y) < 75
+	return hero.is_on_floor() and exposed_target() != null
 
 # Execução: herói invulnerável, câmera lenta e golpe pesado com dano fixo pela vida máxima.
 func execute() -> void:
-	direction = 1 if foe.position.x >= hero.position.x else -1
+	victim = exposed_target()
+	direction = 1 if victim.position.x >= hero.position.x else -1
 	hero.facing = direction
 	begin("execute")
-	foe.change("executed")
+	victim.change("executed")
 	audio.play("swing")
 	message("Execução")
 
@@ -350,9 +415,10 @@ func impact(at: Vector2, kind := "light", fatal := false) -> void:
 		if fatal:
 			slow(SLOWMO_TIME,true)
 
-func slow(duration: float, zoom: bool) -> void:
+func slow(duration: float, zoom: bool, scale := SLOWMO_SCALE) -> void:
 	slowmo = maxf(slowmo,duration)
 	slowmo_zoom = slowmo_zoom or zoom
+	slowmo_scale = scale
 
 # Respingos curtos que caem até o chão. Pool fixo, sem criar nós.
 func bleed(at: Vector2, count: int, direction: int, ground: float) -> void:
@@ -384,13 +450,14 @@ func flow(dt: float) -> void:
 # Câmera lenta do golpe final, medida em tempo real e só depois da pausa de impacto.
 func _process(delta: float) -> void:
 	var real := delta/maxf(Engine.time_scale,0.01)
+	white_time = maxf(0,white_time-real)
 	shake *= exp(-SHAKE_DECAY*real)
 	if shake < 0.3:
 		shake = 0
 	if slowmo > 0 and freeze <= 0 and slowmo_left <= 0:
 		slowmo_left = slowmo
 		slowmo = 0
-		Engine.time_scale = SLOWMO_SCALE
+		Engine.time_scale = slowmo_scale
 	elif slowmo > 0 and freeze <= 0:
 		slowmo_left = maxf(slowmo_left,slowmo)
 		slowmo = 0

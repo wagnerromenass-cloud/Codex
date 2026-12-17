@@ -73,12 +73,10 @@ func tick(dt: float) -> void:
 		return
 	if kind<0:
 		var enemy = chapter.foe
-		if section==9 and enemy.kind==2 and enemy.stats.hp>0 and enemy.stats.hp<=enemy.stats.maximum/2:
+		if section==9 and enemy.kind==2 and enemy.stats.hp>0 and enemy.stats.hp<enemy.stats.maximum*enemy.boss.STAGE_TWO:
 			if not boss_rage:
 				boss_rage = true
-				duel.audio.cue("toll")
-				duel.message("A Sentinela rompe o chão")
-				duel.notice_time = 1.7
+				# O rugido da fase 2 já anuncia; aqui só começa o intervalo das ondas.
 				delay = 2.2
 			if delay<=0 and enemy.phase=="rest" and absf(hero.position.x-enemy.position.x)<490:
 				warn(SURGE,Vector2(hero.position.x,enemy.position.y),1 if enemy.position.x<hero.position.x else -1)

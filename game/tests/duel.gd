@@ -219,6 +219,113 @@ func tactics_checks() -> void:
 	world.restart_duel()
 	await steps(4)
 
+func boss_fight(dx: float) -> void:
+	await setup_fight()
+	foe.deploy(2,Vector2(hero.position.x+dx,foe.position.y),Vector2(50,1500))
+	foe.patrol = false
+
+func boss_checks() -> void:
+	var boss = foe.boss
+	# Entrada: nome, câmera e invulnerabilidade curta.
+	await boss_fight(350)
+	await until(func(): return foe.phase=="intro")
+	check(boss.introduced and foe.phase=="intro" and duel.audio.boss_stage==1,"boss intro")
+	await until(func(): return foe.phase!="intro")
+	check(foe.phase=="idle","intro ends")
+	# Fase 1 alterna o pesado com golpes rápidos ou sequências de dois.
+	foe.opened = true
+	foe.heavy = true
+	boss.plan(foe,duel)
+	var quick: bool = not foe.heavy and foe.pattern in ["light","combo2"]
+	boss.plan(foe,duel)
+	check(quick and foe.pattern=="heavy","stage one rhythm")
+	# Fase 2 abaixo de 60%: rugido invulnerável, mais rápida, onda e imbloqueável no repertório.
+	await boss_fight(400)
+	boss.introduced = true
+	foe.stats.hp = 240
+	foe.change("rest")
+	foe.hit(20,1)
+	var roaring: bool = boss.stage==2 and foe.phase=="roar" and foe.hit(30,1)==0
+	await steps(2)
+	check(roaring and duel.audio.boss_stage==2,"stage two roar")
+	boss.begin(foe,"heavy")
+	check(is_equal_approx(foe.warning,boss.HEAVY.warning*boss.HASTE[1]),"stage two haste")
+	check(boss.WEIGHTS[1].has("wave") and boss.WEIGHTS[1].has("unblockable") and boss.WEIGHTS[2].has("leap") and boss.WEIGHTS[2].has("delayed"),"stage repertoire")
+	# Onda de choque: atinge quem fica no chão; o salto evita.
+	foe.change("rest")
+	boss.launch_wave(foe)
+	await until(func(): return boss.wave_left<=0 or duel.stats.hp<100,200)
+	check(duel.stats.hp==100-boss.WAVE_DAMAGE,"shockwave")
+	await boss_fight(400)
+	boss.introduced = true
+	foe.facing = -1
+	foe.change("rest")
+	boss.launch_wave(foe)
+	Input.action_press("jump")
+	await steps(2)
+	Input.action_release("jump")
+	await until(func(): return boss.wave_left<=0,200)
+	check(duel.stats.hp==100,"jump shockwave")
+	# Fase 3: salto esmagador com sombra; sair da marca evita.
+	await boss_fight(300)
+	boss.introduced = true
+	boss.stage = 3
+	boss.summoned = true
+	boss.begin(foe,"leap")
+	await until(func(): return foe.phase=="leap")
+	check(is_equal_approx(boss.leap_to,hero.position.x),"leap shadow")
+	await until(func(): return foe.phase=="rest")
+	check(duel.stats.hp==100-boss.LEAP_DAMAGE and foe.position.x==boss.leap_to,"leap crush")
+	await boss_fight(300)
+	boss.introduced = true
+	boss.stage = 3
+	boss.summoned = true
+	boss.begin(foe,"leap")
+	await until(func(): return foe.phase=="leap")
+	hero.position.x -= 200
+	await until(func(): return foe.phase=="rest")
+	check(duel.stats.hp==100,"leap avoided")
+	boss.begin(foe,"leap")
+	await until(func(): return foe.phase=="leap")
+	await steps(8)
+	var floor_y: float = boss.ground
+	foe.change("rest")
+	check(foe.position.y==floor_y,"leap interrupted lands")
+	# Abaixo de 25%: chama um Soldado uma única vez; o herói pode feri-lo.
+	await boss_fight(600)
+	boss.introduced = true
+	boss.stage = 2
+	foe.stats.hp = 100
+	foe.change("rest")
+	foe.hit(10,1)
+	check(boss.stage==3 and boss.summon_pending,"stage three")
+	await until(func(): return foe.phase!="roar")
+	var minion = duel.minion
+	check(minion.visible and minion.kind==foe.SOLDIER and minion.stats.hp==100 and boss.summoned and not boss.summon_pending,"summon")
+	minion.position.x = hero.position.x+77
+	minion.change("rest")
+	foe.position.x = hero.position.x+900
+	await tap()
+	await steps(10)
+	check(minion.stats.hp==79,"hit summoned")
+	# Morte do chefe: câmera lenta longa, clarão, título; o Soldado cai junto.
+	await until(func(): return duel.action=="free")
+	await steps(2)
+	foe.position.x = hero.position.x+80
+	foe.stats.hp = 5
+	foe.change("rest")
+	Input.action_press("attack")
+	await steps(2)
+	Input.action_release("attack")
+	await until(func(): return foe.phase=="dead",30)
+	check(foe.phase=="dead" and duel.victory_time>0 and duel.white_time>0,"boss death")
+	await steps(16)
+	check(Engine.time_scale==duel.BOSS_SLOWMO_SCALE and minion.stats.hp==0,"boss death slow motion")
+	await steps(120)
+	check(Engine.time_scale==1.0 and not minion.visible and duel.audio.boss_stage==1,"boss death ends")
+	world.restart_duel()
+	await steps(4)
+
 func run_checks() -> void:
 	root.size = Vector2i(1280,720)
 	world = load("res://lab/course.tscn").instantiate()
@@ -300,6 +407,7 @@ func run_checks() -> void:
 	await weight_checks()
 	await posture_checks()
 	await tactics_checks()
+	await boss_checks()
 	await setup_fight()
 	duel.stats.hp=1
 	await steps(45)

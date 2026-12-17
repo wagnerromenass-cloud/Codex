@@ -76,3 +76,11 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - NOVOS CASOS — sorteio controlado sem três repetições e com todos os padrões aparecendo; primeiro ataque do encontro sempre simples; combo de três golpes; imbloqueável atravessa a guarda; finta não golpeia e recua; ataque atrasado; hesitação e golpes imbloqueáveis contra a guarda; sem fintas quando o herói está sem fôlego; empurrão e recuo do arqueiro; duas flechas seguidas; mira prevendo o salto.
 - CI — limite do teste de duelo em ci/check.sh subiu de 1500 para 5000 quadros; a 60 fps o teste era encerrado antes de imprimir o resultado.
 - NÃO EXECUTADO — legibilidade dos avisos e justiça dos padrões no celular.
+
+## Combate · Etapa 4 — Sentinela das Ruínas em 3 fases (0.4.2)
+
+- APROVADO — ci/check.sh duas vezes seguidas: smoke 44/0, duelo 75/0 e capítulo 268/0, a 30 e 60 quadros simulados.
+- NOVOS CASOS — entrada do chefe; ritmo da fase 1 (pesado alternado com golpe rápido ou sequência de dois); rugido invulnerável da fase 2 com música mais tensa; fase 2 mais rápida; repertório das fases 2 e 3; onda de choque acerta no chão e é evitada com salto; salto esmagador acerta quem fica na sombra e é evitado saindo dela; salto interrompido volta ao chão; fase 3 convoca um Soldado uma única vez e o herói pode feri-lo; morte do chefe com câmera lenta longa, clarão, título e Soldado caindo junto.
+- VALIDAÇÃO VISUAL — capturas em Linux com Xvfb e OpenGL 3, 1280×720: nome grande na entrada, barra grande no rodapé com marcas de 60% e 25% e número da fase, rugido, sombra do salto, onda e título de vitória. Corrigidos: entrada não disparava com a Sentinela em patrulha; chefe ficava no ar quando o salto era interrompido; título de vitória aparecia devagar demais.
+- AJUSTES DE TESTE — a luta da Sentinela no capítulo pula a entrada e espera condições em vez de quadros fixos.
+- NÃO EXECUTADO — luta completa no celular, justiça dos padrões e vencer sem dano.

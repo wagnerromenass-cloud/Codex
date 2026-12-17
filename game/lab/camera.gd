@@ -39,6 +39,9 @@ func _physics_process(dt: float) -> void:
 		if zoom.distance_to(framing) < 0.002:
 			zoom = framing
 	position.x = player.position.x + clampf(player.velocity.x / 415.0, -1, 1) * lead
+	# Entrada do chefe: a câmera se volta para a Sentinela enquanto o nome aparece.
+	if chapter and chapter.foe.visible and chapter.foe.phase == "intro":
+		position.x = lerpf(player.position.x,chapter.foe.position.x,minf(1,chapter.foe.age*2)*0.8)
 	position.y = lerpf(position.y, minf(player.position.y, 620) - 188, 1 - exp(-5 * dt))
 	offset = Vector2.ZERO
 	if chapter and duel.fx and chapter.peril.tremor>0:

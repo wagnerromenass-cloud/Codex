@@ -75,16 +75,23 @@ func combat() -> void:
 	await tap("heal")
 	check(duel.flasks==2 and duel.stats.hp==100,"heal")
 	await encounter(2,82)
+	foe.boss.introduced = true
 	check(foe.hit(21,1)==5,"shield")
 	await steps(6)
 	check(foe.heavy and foe.phase=="windup","heavy")
-	# A pausa de impacto do golpe recebido atrasa a Sentinela em poucos quadros.
-	await steps(76)
-	check(duel.stats.hp==60 and foe.phase=="rest" and foe.hit(21,1)==21,"boss exposed")
-	await steps(83)
-	check(not foe.heavy and foe.phase=="windup","second pattern")
-	await steps(40)
+	await until(func(): return foe.phase=="rest")
+	check(duel.stats.hp==60 and foe.hit(21,1)==21,"boss exposed")
+	await until(func(): return foe.phase=="windup")
+	check(not foe.heavy and foe.pattern in ["light","combo2"],"second pattern")
+	await until(func(): return duel.stats.hp<60)
 	check(duel.stats.hp==34,"second hit")
+
+func until(condition: Callable, limit := 600) -> bool:
+	for i in limit:
+		if condition.call():
+			return true
+		await steps(1)
+	return condition.call()
 
 func jump(dx: float) -> void:
 	var key := "move_right" if dx>=0 else "move_left"

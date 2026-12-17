@@ -33,9 +33,32 @@ func _ready() -> void:
 	wind.finished.connect(wind.play)
 	wind.play()
 
+# Tensão do chefe por fase: tambores mais altos e rápidos, cordas mais graves.
+const STAGE_DRUM_GAIN := [1.0,1.35,1.7]
+const STAGE_DRUM_PITCH := [1.0,1.08,1.17]
+const STAGE_STRING_PITCH := [1.0,0.94,0.87]
+const STAGE_HEARTBEAT := 0.72
+const ROAR_PITCH := [0.62,0.55,0.48]
+var boss_stage := 1
+
+func stage(value: int) -> void:
+	boss_stage = clampi(value,1,3)
+	drums.pitch_scale = STAGE_DRUM_PITCH[boss_stage-1]
+	strings.pitch_scale = STAGE_STRING_PITCH[boss_stage-1]
+
+# Rugido da Sentinela: o grito existente, grave, com trovão por baixo na troca de fase.
+func roar(value: int) -> void:
+	stage(value)
+	if DisplayServer.get_name()=="headless":
+		return
+	dramatic.volume_db = -4
+	dramatic.pitch_scale = ROAR_PITCH[boss_stage-1]
+	dramatic.stream = CUES.shriek
+	dramatic.play()
+
 func mix_combat(dt: float, threat: bool) -> void:
 	intensity = move_toward(intensity,float(threat),dt*(1.2 if threat else 0.45))
-	drums.volume_db = linear_to_db(0.0001+0.47*intensity) if music else -80
+	drums.volume_db = linear_to_db(0.0001+minf(1.0,0.47*intensity*STAGE_DRUM_GAIN[boss_stage-1])) if music else -80
 	strings.volume_db = -11-3*intensity if music else -80
 
 func step(landing := false) -> void:
@@ -90,8 +113,8 @@ func weather(zone: int) -> void:
 
 func tension(dt: float, hp: int) -> void:
 	heartbeat -= dt
-	if heartbeat<=0 and hp>0 and hp<=32 and heart.stream:
-		heartbeat = 0.59+hp*0.008
+	if heartbeat<=0 and hp>0 and (hp<=32 or boss_stage==3) and heart.stream:
+		heartbeat = 0.59+hp*0.008 if hp<=32 else STAGE_HEARTBEAT
 		heart.play()
 
 func _exit_tree() -> void:

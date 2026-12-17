@@ -232,6 +232,7 @@ func draw_pad() -> void:
 	if chapter:
 		draw_quest(chapter,origin)
 	draw_combat(origin)
+	draw_boss()
 	if menu.visible:
 		pad.draw_rect(get_viewport().get_visible_rect(),Color(0.02,0.04,0.08,0.82))
 	elif touch_mode:
@@ -309,13 +310,16 @@ func draw_quest(chapter, origin: Vector2) -> void:
 	var in_range: bool = enemy.visible and enemy.stats.hp>0 and enemy.position.distance_to(duel.hero.position)<670
 	if in_range and label.begins_with(enemy.TITLES[enemy.kind]):
 		var anchor := mid+Vector2(-190,13)
-		pad.draw_rect(Rect2(anchor,Vector2(380,10)),Color("15131de3"))
-		pad.draw_rect(Rect2(anchor+Vector2(2,2),Vector2(376.0*enemy.stats.hp/enemy.stats.maximum,6)),Color("d45943"))
+		# O chefe apresentado usa a barra grande do rodapé.
+		var small: bool = not (enemy.kind==2 and enemy.boss.introduced)
+		if small:
+			pad.draw_rect(Rect2(anchor,Vector2(380,10)),Color("15131de3"))
+			pad.draw_rect(Rect2(anchor+Vector2(2,2),Vector2(376.0*enemy.stats.hp/enemy.stats.maximum,6)),Color("d45943"))
 		if enemy.phase=="windup":
-			pad.draw_rect(Rect2(anchor+Vector2(0,10),Vector2(380*enemy.age/enemy.warning,5)),Color("ffd07c"))
+			pad.draw_rect(Rect2(anchor+Vector2(0,10),Vector2(380*enemy.age/enemy.warning,5)),Color("ff5a45") if enemy.unblockable else Color("ffd07c"))
 		# Postura: barra fina abaixo da vida; acende inteira quando o inimigo cambaleia.
 		var poise: float = enemy.stats.poise/enemy.stats.poise_max
-		if poise > 0:
+		if poise > 0 and small:
 			pad.draw_rect(Rect2(anchor+Vector2(0,16),Vector2(380,4)),Color("15131dc0"))
 			var tone := Color("fff0b8") if enemy.phase=="stagger" else Color("d9a54a")
 			pad.draw_rect(Rect2(anchor+Vector2(190*(1-poise),16),Vector2(380*poise,4)),tone)
@@ -328,6 +332,16 @@ func draw_quest(chapter, origin: Vector2) -> void:
 				hint = "Imbloqueável • Esquive"
 			elif enemy.pattern == "shove":
 				hint = "Empurrão"
+			elif enemy.kind==2 and enemy.pattern == "wave":
+				hint = "Impacto pesado • Onda no chão"
+			elif enemy.kind==2 and enemy.pattern == "leap":
+				hint = "Salto • Saia da sombra"
+			elif enemy.kind==2 and enemy.pattern == "delayed":
+				hint = "Golpe contido"
+		elif enemy.phase=="leap":
+			hint = "Salto • Saia da sombra"
+		elif enemy.phase in ["roar","intro"]:
+			hint = "Fúria" if enemy.phase=="roar" else ""
 		elif enemy.kind==2:
 			hint = "Guarda" if enemy.phase=="idle" else "Abertura"
 		if hint and not warning:
@@ -340,6 +354,48 @@ func draw_quest(chapter, origin: Vector2) -> void:
 		draw_caption(chapter.route.WHISPERS[chapter.journal.section],mid+Vector2(0,113),Color(1,1,1,fade))
 	elif chapter.journal.finished:
 		draw_caption("O silêncio voltou às ruínas.",mid+Vector2(0,45),gold)
+
+# Chefe: nome grande na entrada, barra grande no rodapé com fases, vitória com clarão.
+const BOSS_NAME := "SENTINELA DAS RUÍNAS"
+const BOSS_BAR := 620.0
+const BOSS_BAR_LIFT := 96.0
+func draw_boss() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var gold := Color("ffda9b")
+	var shade := Color("0a0d16")
+	var enemy = duel.foe
+	if duel.white_time > 0 and duel.fx:
+		pad.draw_rect(Rect2(Vector2.ZERO,screen),Color(1,1,1,duel.white_time/duel.VICTORY_FLASH*0.75))
+	if duel.victory_time > 0 and enemy.kind==2:
+		var fade := minf(1,duel.victory_time)*minf(1,(duel.VICTORY_TIME-duel.victory_time)*8)
+		var at := Vector2(0,screen.y*0.36)
+		pad.draw_string_outline(TITLE,at,"SENTINELA VENCIDA",HORIZONTAL_ALIGNMENT_CENTER,screen.x,54,9,Color(shade,fade))
+		pad.draw_string(TITLE,at,"SENTINELA VENCIDA",HORIZONTAL_ALIGNMENT_CENTER,screen.x,54,Color(gold,fade))
+		draw_caption("O eco do colosso se cala.",Vector2(screen.x*0.5,at.y+44),Color(1,1,1,fade))
+	if enemy.kind!=2 or not enemy.visible or enemy.stats.hp<=0 or not enemy.boss.introduced:
+		return
+	if enemy.phase=="intro":
+		var show := minf(1,enemy.age*2.5)*minf(1,(enemy.boss.INTRO_TIME-enemy.age)*2.5+0.6)
+		var at := Vector2(0,screen.y*0.36)
+		pad.draw_string_outline(TITLE,at,BOSS_NAME,HORIZONTAL_ALIGNMENT_CENTER,screen.x,50,9,Color(shade,show))
+		pad.draw_string(TITLE,at,BOSS_NAME,HORIZONTAL_ALIGNMENT_CENTER,screen.x,50,Color(gold,show))
+	if enemy.position.distance_to(duel.hero.position) > 1100:
+		return
+	var width := minf(BOSS_BAR,screen.x*0.48)
+	var anchor := Vector2(screen.x*0.5-width*0.5,screen.y-BOSS_BAR_LIFT)
+	var name: String = BOSS_NAME+("   •   "+["I","II","III"][enemy.boss.stage-1])
+	pad.draw_string_outline(TITLE,anchor-Vector2(0,8),name,HORIZONTAL_ALIGNMENT_CENTER,width,17,5,shade)
+	pad.draw_string(TITLE,anchor-Vector2(0,8),name,HORIZONTAL_ALIGNMENT_CENTER,width,17,gold)
+	pad.draw_rect(Rect2(anchor,Vector2(width,14)),Color("0f0d16e8"))
+	var life: float = float(enemy.stats.hp)/enemy.stats.maximum
+	pad.draw_rect(Rect2(anchor+Vector2(2,2),Vector2((width-4)*life,10)),Color("b8322c") if enemy.phase!="roar" else Color("ff7a3d"))
+	for mark in [enemy.boss.STAGE_TWO,enemy.boss.STAGE_THREE]:
+		var x: float = anchor.x+2+(width-4)*mark
+		pad.draw_line(Vector2(x,anchor.y-2),Vector2(x,anchor.y+16),Color(gold,0.8),2)
+	var poise: float = enemy.stats.poise/enemy.stats.poise_max
+	if poise > 0:
+		var tone := Color("fff0b8") if enemy.phase=="stagger" else Color("d9a54a")
+		pad.draw_rect(Rect2(anchor+Vector2(width*0.5*(1-poise),17),Vector2(width*poise,4)),tone)
 
 func draw_caption(text: String, at: Vector2, color: Color) -> void:
 	var font := ThemeDB.fallback_font

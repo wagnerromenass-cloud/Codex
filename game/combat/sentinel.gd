@@ -68,6 +68,8 @@ var opened := false
 var damage := 26
 var retreat_time := 0.0
 var pressured := false
+var boss := preload("res://combat/boss.gd").new()
+var tint := Color.WHITE
 
 func _ready() -> void:
 	add_child(pose)
@@ -78,6 +80,7 @@ func reset() -> void:
 	patrol = false
 
 func deploy(role: int, at: Vector2, limits: Vector2) -> void:
+	phase = "idle"
 	kind = role
 	position = at
 	lane = limits
@@ -95,6 +98,8 @@ func deploy(role: int, at: Vector2, limits: Vector2) -> void:
 	pattern = "single"
 	combo_left = 0
 	unblockable = false
+	tint = Color.WHITE
+	boss.reset()
 	tactics.reset()
 	change("idle")
 	show()
@@ -104,11 +109,25 @@ func change(next: String) -> void:
 	if next not in ["windup","strike"]:
 		combo_left = 0
 		unblockable = false
+	# Interrompido no ar (fase nova, morte): volta ao chão.
+	if phase == "leap" and next != "leap":
+		position.y = boss.ground
 	age = 0
 	phase = next
 	blade.reset()
 
+# Some da arena sem morte visível (reinício ou fim do chefe).
+func dismiss() -> void:
+	stats.hp = 0
+	change("dead")
+	flight = Vector2.ZERO
+	flight_b = Vector2.ZERO
+	hide()
+
 func hit(amount: int, direction: int, shove := 10.0, strain := 0.0) -> int:
+	if kind == BOSS and phase == "roar":
+		flash = FLASH_TIME
+		return 0
 	var executed := phase == "executed"
 	if kind == BOSS and phase in ["idle","windup"] and direction == -facing and amount < 40:
 		amount = ceili(amount*0.22)
@@ -122,6 +141,10 @@ func hit(amount: int, direction: int, shove := 10.0, strain := 0.0) -> int:
 		change("dead")
 		flight = Vector2.ZERO
 		flight_b = Vector2.ZERO
+	elif kind == BOSS and boss.escalate(self):
+		pass
+	elif phase == "leap":
+		pass
 	elif executed:
 		stats.poise = 0
 		change("hurt")
@@ -139,7 +162,7 @@ func stagger() -> void:
 
 # Postura extra sem dano (defesa precisa). Retorna verdadeiro se cambaleou.
 func unbalance(amount: float) -> bool:
-	if phase in ["stagger","executed","dead"] or not stats.strain(amount):
+	if phase in ["stagger","executed","dead","leap","intro","roar"] or not stats.strain(amount):
 		return false
 	stagger()
 	return true
@@ -165,6 +188,15 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 	if distance > 930 and phase == "idle" and flight == Vector2.ZERO and flight_b == Vector2.ZERO:
 		return
 	pressured = duel.stats.stamina < PRESSURE_STAMINA or duel.exhausted
+	if kind == BOSS:
+		boss.wave_step(self,dt,hero,duel)
+		if boss.roar_pending:
+			boss.roar_pending = false
+			duel.audio.roar(boss.stage)
+			duel.message("A Sentinela se enfurece" if boss.stage==2 else "A Sentinela desperta seu último eco")
+			duel.notice_time = 1.6
+			if duel.fx:
+				duel.shake = maxf(duel.shake,boss.ROAR_SHAKE)
 	if flight != Vector2.ZERO:
 		arrow += flight*dt
 		if duel.body.overlaps(hero.position,Rect2(arrow-Vector2(6,4),Vector2(12,8))):
@@ -183,7 +215,13 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 	match phase:
 		"idle":
 			var stride := 0.0
-			if (patrol and hero.position.x<500 and lane.x<1200) or distance > (660 if kind==ARCHER else 390):
+			# Entrada do chefe assim que o herói entra no seu campo, mesmo durante a patrulha.
+			if kind == BOSS and not boss.introduced and distance < boss.INTRO_RANGE and absf(aim.y) < 200:
+				boss.introduced = true
+				facing = int(signf(aim.x)) if distance > 1 else facing
+				change("intro")
+				duel.audio.roar(1)
+			elif (patrol and hero.position.x<500 and lane.x<1200) or distance > (660 if kind==ARCHER else 390):
 				if patrol:
 					if position.x <= lane.x or position.x >= lane.y:
 						facing = 1 if position.x <= lane.x else -1
@@ -212,13 +250,12 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 					if kind == SOLDIER:
 						plan_soldier(duel)
 					else:
-						heavy = not heavy
-						warning = 1.08 if heavy else 0.54
-						reach = 202 if heavy else 144
-						damage = 40 if heavy else 26
-						change("windup")
+						boss.plan(self,duel)
+				elif kind == BOSS and boss.stage == 3 and distance < 520 and distance > 200 and absf(aim.y) < 75 and boss.summoned:
+					# Fase 3: salta sobre o herói que mantém distância.
+					boss.begin(self,"leap")
 				elif distance > 72:
-					stride = facing*(84 if kind==BOSS else 104*(PRESSURE_SPEED if pressured else 1.0))
+					stride = facing*(84*boss.SPEED[boss.stage-1] if kind==BOSS else 104*(PRESSURE_SPEED if pressured else 1.0))
 			if absf(stride)>0.5:
 				var prev_x := position.x
 				position.x = clampf(position.x+stride*dt,lane.x,lane.y)
@@ -231,6 +268,9 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 			if pattern == "feint" and age >= warning:
 				retreat_time = FEINT_RETREAT
 				change("retreat")
+			elif kind == BOSS and pattern == "leap" and age >= warning:
+				duel.audio.play("swing")
+				boss.take_off(self,hero)
 			elif age >= warning:
 				change("strike")
 				duel.audio.play("swing")
@@ -238,6 +278,8 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 					shoot(hero)
 				elif heavy:
 					duel.land(position+Vector2(facing*reach*0.7,0))
+					if kind == BOSS and pattern == "wave":
+						boss.launch_wave(self)
 		"strike":
 			frame = 11
 			var melee := kind != ARCHER or pattern == "shove"
@@ -248,6 +290,8 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 					combo_left -= 1
 					warning = DOUBLE_WARNING if kind == ARCHER else COMBO_WARNING
 					damage = SOLDIER_DAMAGE.combo
+					if kind == BOSS:
+						boss.follow(self)
 					change("windup")
 				elif kind == ARCHER and pattern == "shove":
 					retreat_time = ARCHER_RETREAT
@@ -258,7 +302,9 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 			if age<0.16 and kind==SOLDIER:
 				frame = 12
 			var pause := 1.37 if heavy or kind==ARCHER else 0.85
-			if pressured and kind != BOSS:
+			if kind == BOSS:
+				pause = boss.rest_time(self)
+			elif pressured:
 				pause *= PRESSURE_REST
 			if age >= pause:
 				change("idle")
@@ -277,6 +323,18 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 			frame = 13 if age < 0.13 else 12
 			if age >= 0.32:
 				change("rest")
+		"leap":
+			frame = 11
+			if boss.leap_step(self,hero,duel):
+				change("rest")
+		"intro", "roar":
+			frame = 10 if int(age*6)%2 == 0 else 11
+			if age >= (boss.INTRO_TIME if phase == "intro" else boss.ROAR_TIME):
+				if boss.summon_pending:
+					boss.summon_pending = false
+					boss.summoned = true
+					duel.summon(self)
+				change("idle")
 		"stagger":
 			frame = 13
 			if age >= STAGGER_TIME:
@@ -290,7 +348,10 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 		"dead":
 			frame = 14 if age < 0.32 else 15
 	display(frame)
-	pose.modulate = Color.WHITE
+	pose.modulate = tint
+	if phase in ["intro","roar"]:
+		var burn := 0.5+0.5*sin(age*18) if duel.fx else 1.0
+		pose.modulate = Color.WHITE.lerp(boss.ROAR_GLOW,0.5+0.5*burn)
 	if phase == "windup" and unblockable:
 		var glow := 0.5+0.5*sin(age*22) if duel.fx else 1.0
 		pose.modulate = Color.WHITE.lerp(UNBLOCKABLE_GLOW,0.6+0.4*glow)
@@ -396,6 +457,8 @@ func _draw() -> void:
 			var tip: Vector2 = shot[0]-position
 			draw_line(tip,tip-shot[1]*0.16,Color("ff9e4d"),4,true)
 			draw_line(tip,tip-shot[1]*0.075,Color.WHITE,3,true)
+	if kind == BOSS:
+		boss.draw(self)
 	if heavy and phase == "strike":
 		var alpha := clampf(1-age/0.16,0,1)
 		for i in 6:
