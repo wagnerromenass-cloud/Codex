@@ -1,7 +1,7 @@
 name: Ecos Android
 on:
   push:
-    branches: [main, development/ecos-fase-2, development/ecos-fase-3, development/ecos-fase-4, development/ecos-fase-4-capitulo-1, fix/ecos-0.4.1, development/ecos-0.4.2, development/ecos-0.4.3]
+    branches: [main, development/ecos-fase-2, development/ecos-fase-3, development/ecos-fase-4, development/ecos-fase-4-capitulo-1, fix/ecos-0.4.1, development/ecos-0.4.2, development/ecos-0.4.3, development/ecos-0.4.4]
     paths: ['game/**', 'ci/**', '.github/workflows/godot.yml']
   pull_request:
     paths: ['game/**', 'ci/**', '.github/workflows/godot.yml']
@@ -65,8 +65,8 @@ jobs:
       # Link direto para o celular: cada push vira uma Release; a mais recente fica em
       # https://github.com/<dono>/<repo>/releases/latest/download/Ecos.apk
       - name: Publicar APK para download direto
-        # O pacote 0.4.3 tem duas variantes assinadas localmente, publicadas em conjunto.
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name != 'development/ecos-0.4.3'
+        # Os pacotes 0.4.3 e 0.4.4 têm duas variantes assinadas localmente, publicadas em conjunto.
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name != 'development/ecos-0.4.3' && github.ref_name != 'development/ecos-0.4.4'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

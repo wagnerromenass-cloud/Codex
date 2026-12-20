@@ -307,7 +307,7 @@ func draw_quest(chapter, origin: Vector2) -> void:
 		label = ("Usar" if touch_mode else "[F]")+"  •  "+chapter.prompt
 	ICON.plaque(pad,mid-Vector2(0,7),414,40)
 	pad.draw_string(TITLE,mid-Vector2(230,0),label,HORIZONTAL_ALIGNMENT_CENTER,460,19,gold)
-	var warning: String = chapter.peril.hint()
+	var warning: String = chapter.giant.warning() if chapter.giant.active else chapter.peril.hint()
 	if not warning:
 		warning = chapter.trials.hint
 	if warning:
@@ -353,14 +353,14 @@ func draw_quest(chapter, origin: Vector2) -> void:
 			hint = "Guarda" if enemy.phase=="idle" else "Abertura"
 		if hint and not warning:
 			draw_caption(hint,mid+Vector2(0,52),gold)
-	elif chapter.entrance>0 and not warning:
+	if chapter.entrance>0 and not warning and not chapter.prompt:
 		var fade := minf(1,chapter.entrance*2)
 		var line := mid+Vector2(-285,83)
 		pad.draw_string_outline(TITLE,line,chapter.route.title,HORIZONTAL_ALIGNMENT_CENTER,570,30,7,Color(0.05,0.06,0.10,fade))
 		pad.draw_string(TITLE,line,chapter.route.title,HORIZONTAL_ALIGNMENT_CENTER,570,30,Color(gold,fade))
 		draw_caption(chapter.route.WHISPERS[chapter.journal.section],mid+Vector2(0,113),Color(1,1,1,fade))
 	elif chapter.journal.finished:
-		draw_caption("O silêncio voltou às ruínas.",mid+Vector2(0,45),gold)
+		draw_caption("Três batidas do outro lado. Mara está viva.",mid+Vector2(0,45),gold)
 
 # Chefe: nome grande na entrada, barra grande no rodapé com fases, vitória com clarão.
 const BOSS_NAME := "SENTINELA DAS RUÍNAS"

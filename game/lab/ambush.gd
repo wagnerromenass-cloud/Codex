@@ -1,9 +1,10 @@
 extends Node2D
 
-# A gárgula se mistura à estátua. O brilho dos olhos dá tempo de virar a guarda.
+# A gárgula surge junto à estátua. O grito dá tempo de virar a guarda.
 const Stone := preload("res://lab/crossing_stone.gd")
 var body := preload("res://combat/hurtbox.gd").new()
 var home := Vector2.ZERO
+var lurking := false
 var launched := false
 var elapsed := 0.0
 var from := Vector2.ZERO
@@ -14,7 +15,8 @@ var struck := false
 func reset(at: Vector2, active: bool) -> void:
 	home = at
 	position = at
-	visible = active
+	lurking = active
+	hide()
 	launched = false
 	elapsed = 0
 	struck = false
@@ -22,7 +24,7 @@ func reset(at: Vector2, active: bool) -> void:
 	queue_redraw()
 
 func advance(dt: float, chapter) -> void:
-	if not visible:
+	if not lurking and not visible:
 		return
 	var player: Vector2 = chapter.hero.position-Vector2(0,60)
 	var combat = chapter.duel
@@ -30,6 +32,8 @@ func advance(dt: float, chapter) -> void:
 		var offset: Vector2 = player-chapter.route.chest
 		if absf(offset.x)>190 or absf(offset.y)>135:
 			return
+		lurking = false
+		show()
 		launched = true
 		target = player
 		from = home
@@ -57,7 +61,17 @@ func advance(dt: float, chapter) -> void:
 		struck = true
 		combat.receive(facing,22)
 	if t>1.68:
-		hide()
+		# A criatura caça o jogador de volta até ser atingida ou perder a pista.
+		if absf(player.x-home.x)<925:
+			elapsed = 0
+			struck = false
+			facing = -facing
+			target = player
+			from = player-Vector2(facing*335,205)
+			home = from
+			combat.audio.cue("shriek")
+		else:
+			hide()
 
 func _draw() -> void:
 	if not launched:

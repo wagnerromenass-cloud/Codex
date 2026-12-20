@@ -5,7 +5,7 @@ const STONE := preload("res://art/ruins.png")
 const TILES := [Rect2(8,126,403,151),Rect2(425,125,405,118),Rect2(898,57,294,241),
 	Rect2(45,618,339,130),Rect2(451,500,358,248),Rect2(860,340,373,409),
 	Rect2(42,950,324,244),Rect2(415,776,404,417),Rect2(820,837,434,339)]
-const BREAK_AFTER := 0.78
+const BREAK_AFTER := 0.58
 const RETURN_AFTER := 2.38
 var home: Vector2
 var kind: String

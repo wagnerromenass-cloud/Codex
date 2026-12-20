@@ -6,6 +6,7 @@ const RELICS := preload("res://art/relics.png")
 var midpoint_x: float
 var exit_x: float
 var trials
+var giant := preload("res://lab/bell_eater.gd").new()
 var route: Route
 var journal: Journal
 var peril := preload("res://lab/peril.gd").new()
@@ -23,6 +24,8 @@ var entrance := 0.0
 func start(path: String) -> void:
 	z_index = -2
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(giant)
+	giant.z_index = 1
 	add_child(peril)
 	peril.z_index = 5
 	journal = Journal.new(path)
@@ -43,7 +46,7 @@ func enter(index: int, middle := false, returning := false) -> void:
 	art.setup(index,route)
 	world.get_node("Arcades").set_area(route.zone,index)
 	duel.audio.weather(route.zone)
-	entrance = 2.4
+	entrance = 4.0
 	prompt = ""
 	revive()
 	if returning:
@@ -82,6 +85,7 @@ func place(x: float) -> void:
 func revive() -> void:
 	duel.reset()
 	trials.reset()
+	giant.clear()
 	place(midpoint_x if journal.midpoint else 420.0)
 	next_enemy()
 
@@ -95,7 +99,10 @@ func next_enemy() -> void:
 		foe.hide()
 		return
 	var x: float = route.map_x(Route.CENTERS[wave])
-	foe.deploy(route.foes[wave],Vector2(x,world.surface(x)),Route.LANES[wave]+Vector2.ONE*route.offsets[wave])
+	var limits: Vector2 = Route.LANES[wave]+Vector2.ONE*route.offsets[wave]
+	if route.foes[wave]==0:
+		limits = Vector2(route.floors[wave].position.x+45,route.floors[wave].end.x-45)
+	foe.deploy(route.foes[wave],Vector2(x,world.surface(x)),limits)
 
 func near(at: Vector2) -> bool:
 	return absf(at.x-hero.position.x)<98 and absf(at.y-hero.position.y)<55
@@ -103,6 +110,10 @@ func near(at: Vector2) -> bool:
 func objective() -> String:
 	if journal.finished:
 		return "Capítulo concluído  •  Portão aberto"
+	if giant.active:
+		return "Devorador dos Sinos  •  %d elos"%giant.left
+	if wave==3 and journal.has("seal") and giant.required():
+		return "Leve o sino ao portão  →"
 	if trials.seconds>0:
 		return "Brasas  %d/3   •   %.1f s  →"%[trials.collected,trials.seconds]
 	if trials.in_span>=0:
@@ -110,9 +121,9 @@ func objective() -> String:
 	if not journal.has("seal") and (wave==3 or (hero.position.x >= route.seal.x-640 and absf(foe.position.x-hero.position.x)>345)):
 		return "Ative o selo no alto "+bearing(route.seal.x)
 	if wave<3:
-		if absf(foe.position.x-hero.position.x)<670:
+		if foe.visible and absf(foe.position.x-hero.position.x)<540:
 			return foe.TITLES[foe.kind]+bearing(foe.position.x)
-		return "Encontre "+("a " if foe.kind==2 else "o ")+foe.TITLES[foe.kind]+bearing(foe.position.x)
+		return "Abra caminho para os refugiados"
 	return "Atravesse o portal  →"
 
 func bearing(x: float) -> String:
@@ -120,7 +131,9 @@ func bearing(x: float) -> String:
 	return "" if absf(dx)<85 else ("  →" if dx>0 else "  ←")
 
 func tick(dt: float) -> void:
-	peril.tick(dt)
+	giant.step(dt)
+	if not giant.active:
+		peril.tick(dt)
 	elapsed += dt
 	entrance = maxf(0,entrance-dt)
 	trap_delay = maxf(0,trap_delay-dt)
@@ -185,7 +198,7 @@ func update_prompt() -> void:
 	elif near(route.secret) and not journal.has("secret"):
 		task = "secret"
 		prompt = "Revelar passagem"
-	elif near(Vector2(exit_x,world.surface(exit_x))) and wave==3 and journal.has("seal"):
+	elif near(Vector2(exit_x,world.surface(exit_x))) and wave==3 and journal.has("seal") and not giant.required():
 		if journal.section < Route.PATHS.size()-1:
 			task = "next"
 			prompt = "Avançar"
@@ -205,7 +218,8 @@ func reward(key: String, amount: int, text: String) -> void:
 func interact() -> void:
 	match task:
 		"seal":
-			reward(task,2,"Selo ativado")
+			reward(task,2,Route.VOICES[journal.section])
+			duel.notice_time = 4
 			duel.audio.cue("toll")
 		"chest":
 			duel.flasks = mini(4,duel.flasks+1)
@@ -246,7 +260,7 @@ func _draw() -> void:
 	if not route:
 		return
 	var glow := 0.5+0.5*sin(elapsed*2.5) if duel.fx else 0.5
-	icon(7 if wave==3 and journal.has("seal") else 6,Vector2(exit_x,world.surface(exit_x)),Vector2(268,274))
+	icon(7 if wave==3 and journal.has("seal") and not giant.required() else 6,Vector2(exit_x,world.surface(exit_x)),Vector2(268,274))
 	if journal.section>0:
 		icon(7,Vector2(60,world.surface(60)),Vector2(159,184),Color(0.75,0.84,1,0.85))
 	icon(2,Vector2(midpoint_x,world.surface(midpoint_x)),Vector2(102,145),Color.WHITE if journal.midpoint else Color(0.7,0.7,0.78))

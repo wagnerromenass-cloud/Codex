@@ -221,7 +221,7 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 				facing = int(signf(aim.x)) if distance > 1 else facing
 				change("intro")
 				duel.audio.roar(1)
-			elif (patrol and hero.position.x<500 and lane.x<1200) or distance > (660 if kind==ARCHER else 390):
+			elif (patrol and hero.position.x<500 and lane.x<1200) or distance > (660 if kind==ARCHER else (695 if kind==SOLDIER else 390)):
 				if patrol:
 					if position.x <= lane.x or position.x >= lane.y:
 						facing = 1 if position.x <= lane.x else -1
@@ -255,7 +255,7 @@ func advance(dt: float, hero: CharacterBody2D, duel) -> void:
 					# Fase 3: salta sobre o herói que mantém distância.
 					boss.begin(self,"leap")
 				elif distance > 72:
-					stride = facing*(84*boss.SPEED[boss.stage-1] if kind==BOSS else 104*(PRESSURE_SPEED if pressured else 1.0))
+					stride = facing*(84*boss.SPEED[boss.stage-1] if kind==BOSS else (306 if distance>215 else 162)*(PRESSURE_SPEED if pressured else 1.0))
 			if absf(stride)>0.5:
 				var prev_x := position.x
 				position.x = clampf(position.x+stride*dt,lane.x,lane.y)

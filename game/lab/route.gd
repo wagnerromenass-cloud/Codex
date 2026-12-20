@@ -67,7 +67,7 @@ func _init(index: int) -> void:
 	var heights: Array = data[2]
 	for gap_id in 2:
 		var count: int = CROSSINGS[index][gap_id][0].length()
-		var width := 348+(count-1)*(206+index%4*11)
+		var width := 348+(count-1)*(227+index%4*8)
 		offsets.append(offsets.back()+width-data[3][gap_id])
 	var left := 0.0
 	var loot_lane: int = (data[5]+1)%3
@@ -122,7 +122,7 @@ func build_span(index: int, side: int, start: Vector2, finish: Vector2) -> void:
 		var y := lerpf(start.y,finish.y,float(j+1)/(types.length()+1))
 		var point := Vector2(x,y-plan[1][j])
 		line.append(point)
-		stones.append([point,types[j],184 if types[j]!="T" else 206])
+		stones.append([point,types[j],148 if types[j]!="T" else 174])
 	spans.append(line)
 	# As pedras da segunda trilha conduzem a uma insígnia acima do caminho baixo.
 	var fork: int = plan[2]
@@ -142,13 +142,24 @@ func build_span(index: int, side: int, start: Vector2, finish: Vector2) -> void:
 	crests.append(end-Vector2(0,56))
 
 const WHISPERS := [
-	"Três asas de jade despertam um escudo.",
-	"A ponte estala a cada trovão.",
-	"Uma corda de arco range entre as pedras.",
-	"Fogo sobre as muralhas. O cerco começou.",
-	"O vento carrega cinzas da muralha.",
-	"A água esconde as fissuras no chão.",
-	"Um brilho no chão anuncia os espinhos.",
-	"A estátua esconde uma passagem.",
-	"Além do altar, o céu está em chamas.",
-	"Algo pesado se move diante do portão."]
+	"Prometi à minha irmã trazer os feridos antes da cheia.",
+	"Três badaladas. Ainda há gente na outra margem.",
+	"A ponte treme. Alguma coisa segue o som.",
+	"Reconheço a carroça de Mara. Onde estão os feridos?",
+	"Há sangue na trilha. Pegadas pequenas seguem ao lado.",
+	"Embaixo da praça, alguém bate num cano.",
+	"Três pancadas. O mesmo sinal da ponte.",
+	"Encontrei os feridos. Mara voltou para buscar os últimos.",
+	"O sino do portão chama a criatura para o abrigo.",
+	"Se eu abrir o portão, eles podem fugir pelo canal."]
+const VOICES := [
+	"Mara deixou o sino comigo.",
+	"Esta corda foi cortada por dentro.",
+	"O monstro traz sinos cravados na carne.",
+	"A carroça está cheia de grilhões.",
+	"Gravaram o selo da guarda no ferro.",
+	"A água já cobre os degraus.",
+	"Ele se debate quando o sino toca.",
+	"Mara escreveu: «Não toquem o sino.»",
+	"A ordem de tocar veio da guarda.",
+	"Vou abrir o portão à mão."]

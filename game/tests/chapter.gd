@@ -293,6 +293,22 @@ func run() -> void:
 		duel.receive(1)
 		await steps(91)
 		check(duel.stats.hp==100 and hero.position.x==chapter.midpoint_x and chapter.wave==3,"revive")
+		if chapter.giant.required():
+			chapter.place(chapter.exit_x)
+			await steps(50)
+			check(chapter.task=="" and chapter.giant.active and duel.stats.hp==100,"locked with warning")
+			await steps(54)
+			check(duel.stats.hp==58,"crush once")
+			var hits: int = chapter.giant.left
+			for strike in hits:
+				await until(func(): return chapter.giant.contact and duel.action=="free",300)
+				hero.respawn(chapter.giant.target-Vector2(89,2))
+				await steps(4)
+				await tap("attack")
+				await steps(16)
+				check(chapter.journal.has("bells") or chapter.giant.left==hits-strike-1,"one link per attack")
+				await until(func(): return duel.action=="free",80)
+			check(chapter.journal.has("bells"),"gate unlocked")
 		await use_at(Vector2(chapter.exit_x,world.surface(chapter.exit_x)),"next" if i<9 else "finish")
 	var saved := Journal.new(path)
 	check(not chapter.journal.failed and saved.finished and saved.section==9 and saved.has("enemy2") and saved.shards>0,"save")
