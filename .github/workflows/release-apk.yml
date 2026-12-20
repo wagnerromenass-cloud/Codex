@@ -1,0 +1,29 @@
+name: Distribuir O Devorador dos Sinos
+on:
+  push:
+    branches: [dist/android-0.4.4-arm64]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validar assinaturas de arquivo e publicar os APKs de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: c52352b315a30b50d8e6ca12e627f9be1544d4f8
+          TAG: v0.4.4-android
+        run: |
+          echo '865b7b46c4c464c104d02544e3ece24f00fbe038b52c9718f7f98684b066ab1f  Ecos.apk' | sha256sum -c -
+          echo '6f3943662d424ac84d43d511d56e1427aa2000ae5212f78a06c87d83b255d315  Ecos-Travessias.apk' | sha256sum -c -
+          sha256sum -c Ecos.apk.sha256 Ecos-Travessias.apk.sha256
+          if gh release view "$TAG" --json isDraft,targetCommitish > "$RUNNER_TEMP/info.json"; then
+            jq -e --arg sha "$SOURCE" '.isDraft and .targetCommitish==$sha' "$RUNNER_TEMP/info.json"
+            gh release upload "$TAG" Ecos*.apk Ecos*.apk.sha256
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release create "$TAG" Ecos*.apk Ecos*.apk.sha256 --target "$SOURCE" --latest --title 'Ecos dos Colossos 0.4.4 • O Devorador dos Sinos — Android ARM64' --notes-file release-android.md
+          fi
