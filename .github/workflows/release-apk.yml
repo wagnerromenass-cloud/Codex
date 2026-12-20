@@ -1,0 +1,29 @@
+name: Distribuir Asas de Jade
+on:
+  push:
+    branches: [dist/android-0.4.3-arm64]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validar assinaturas de arquivo e publicar os APKs de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: d2e2345cb342aa3dcd34bbba13796d356863f0d3
+          TAG: v0.4.3-android
+        run: |
+          echo '5d1dc7c4bf4f4f22cbe623d694b4377b9dbdb10f4b6d5acd54b1dd0608987c76  Ecos.apk' | sha256sum -c -
+          echo 'b1e9ed0192acc94ab100184321b94481c8a839b848b59a49f17b1b1788356717  Ecos-Travessias.apk' | sha256sum -c -
+          sha256sum -c Ecos.apk.sha256 Ecos-Travessias.apk.sha256
+          if gh release view "$TAG" --json isDraft,targetCommitish > "$RUNNER_TEMP/info.json"; then
+            jq -e --arg sha "$SOURCE" '.isDraft and .targetCommitish==$sha' "$RUNNER_TEMP/info.json"
+            gh release upload "$TAG" Ecos*.apk Ecos*.apk.sha256
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release create "$TAG" Ecos*.apk Ecos*.apk.sha256 --target "$SOURCE" --latest --title 'Ecos dos Colossos 0.4.3 • Asas de Jade — Android ARM64' --notes-file release-android.md
+          fi
