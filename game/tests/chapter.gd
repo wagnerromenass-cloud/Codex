@@ -132,13 +132,14 @@ func route_checks(index: int) -> void:
 	check(chapter.near(route.seal),"climb "+str(index)+" "+str(hero.position)+" vs "+str(route.seal))
 	for i in 2:
 		var edge: float = route.floors[i].end.x
-		var next: float = route.floors[i+1].position.x
-		if next==edge:
-			continue
-		chapter.place(edge-34)
-		await steps(8)
-		await jump(next-edge+62)
-		check(hero.is_on_floor() and hero.position.x>=next-15,"gap %d/%d "%[index,i]+str(hero.position))
+		var end: float = route.floors[i+1].position.x
+		check(end-edge>900 and route.spans[i].size()>=4,"span %d/%d"%[index,i])
+		for side in [1,-1]:
+			var bank: float = edge-34 if side==1 else end+34
+			chapter.place(bank)
+			await steps(8)
+			await jump(208*side)
+			check(hero.is_on_floor() and absf(hero.position.x-bank-208*side)<78,"entry %d/%d/%d "%[index,i,side]+str(hero.position))
 	foe.show()
 
 func presentation_checks() -> void:
@@ -273,7 +274,7 @@ func run() -> void:
 		await use_at(route.chest,"chest")
 		check(duel.flasks==4 and chapter.journal.has("chest"),"chest")
 		await use_at(route.secret,"secret")
-		check(hero.position.x>4550,"secret")
+		check(chapter.journal.has("secret") and absf(hero.position.x-foe.position.x)<550 and hero.is_on_floor(),"secret")
 		for j in 3:
 			if route.foes[j]<0:
 				continue
@@ -285,14 +286,14 @@ func run() -> void:
 				if chapter.wave!=j:
 					break
 		check(chapter.wave==3 and not foe.visible,"clear")
-		chapter.place(2652)
+		chapter.place(chapter.midpoint_x+2)
 		await steps(6)
 		check(chapter.journal.midpoint,"checkpoint")
 		duel.stats.hp = 1
 		duel.receive(1)
 		await steps(91)
-		check(duel.stats.hp==100 and hero.position.x==2650 and chapter.wave==3,"revive")
-		await use_at(Vector2(4980,world.surface(4980)),"next" if i<9 else "finish")
+		check(duel.stats.hp==100 and hero.position.x==chapter.midpoint_x and chapter.wave==3,"revive")
+		await use_at(Vector2(chapter.exit_x,world.surface(chapter.exit_x)),"next" if i<9 else "finish")
 	var saved := Journal.new(path)
 	check(not chapter.journal.failed and saved.finished and saved.section==9 and saved.has("enemy2") and saved.shards>0,"save")
 	var before := saved.shards

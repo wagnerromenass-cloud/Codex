@@ -19,6 +19,8 @@ for fps in 30 60; do
     grep -E '^CHECKS [1-9][0-9]* FAILURES 0$' "../build/tests-$fps.log"
     run_godot "duel-$fps" --fixed-fps "$fps" --script tests/duel.gd --quit-after 5000
     grep -E '^COMBAT [1-9][0-9]* FAILURES 0$' "../build/duel-$fps.log"
-    run_godot "chapter-$fps" --fixed-fps "$fps" --script tests/chapter.gd --quit-after 9000
+    run_godot "chapter-$fps" --fixed-fps "$fps" --script tests/chapter.gd --quit-after 13000
     grep -E '^CHAPTER [1-9][0-9]* FAILURES 0$' "../build/chapter-$fps.log"
+    run_godot "trials-$fps" --fixed-fps "$fps" --script tests/trials.gd --quit-after 32000
+    grep -E '^TRIALS [1-9][0-9]* FAILURES 0$' "../build/trials-$fps.log"
 done

@@ -17,7 +17,8 @@ var checkpoint := Vector2(340,550)
 
 func _ready() -> void:
 	solid(Rect2(-60,-600,60,1500), false,self)
-	solid(Rect2(5120,-600,60,1500), false,self)
+	if not campaign:
+		solid(Rect2(5120,-600,60,1500), false,self)
 	add_child(terrain)
 	if campaign:
 		chapter = preload("res://lab/chapter.gd").new()
@@ -30,6 +31,10 @@ func rebuild(ground: Array, ledges: Array, flames: Array) -> void:
 	for child in terrain.get_children():
 		terrain.remove_child(child)
 		child.queue_free()
+	if campaign:
+		var edge: float = ground.back().end.x
+		$Camera.limit_right = int(edge)
+		solid(Rect2(edge,-600,60,1500),false,terrain)
 	floor_tiles = ground
 	platforms = ledges
 	var masonry := preload("res://lab/masonry.gd").new()

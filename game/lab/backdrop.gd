@@ -37,7 +37,7 @@ func _process(_dt: float) -> void:
 	var center := camera.get_screen_center_position()
 	var view := get_viewport_rect().size / camera.zoom
 	var excess := sky.scale*sky.texture.get_size()-view
-	var progress := clampf((center.x-view.x*0.5)/maxf(1,5120-view.x),0,1)
+	var progress := clampf((center.x-view.x*0.5)/maxf(1,camera.limit_right-view.x),0,1)
 	var pan := (0.72+progress*0.28) if climate==0 else progress
 	sky.position = center - view*0.5 - excess*Vector2(pan,clampf(center.y/760,0,1))
 	arcades.position.x = (center.x-640)*0.22

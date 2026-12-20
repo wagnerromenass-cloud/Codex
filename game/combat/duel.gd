@@ -77,6 +77,7 @@ var audio := preload("res://combat/audio.gd").new()
 var flasks := 3
 var riposte := 0.0
 var danger := false
+var ward := false
 var freeze := 0.0
 var fx := true
 var vibrate := false
@@ -176,6 +177,18 @@ func commit(next: String) -> void:
 		begin("free")
 		message("Sem fôlego")
 
+func consume_ward() -> bool:
+	if not ward:
+		return false
+	ward = false
+	message("Escudo de jade")
+	notice_time = 1.2
+	audio.play("relic")
+	return true
+
+func reach() -> int:
+	return 99 if action in ["heavy","follow","finish"] else 114
+
 func receive(incoming: int, amount := 26, unblockable := false) -> void:
 	if action == "dead":
 		return
@@ -191,6 +204,8 @@ func receive(incoming: int, amount := 26, unblockable := false) -> void:
 			message("Esquiva")
 		return
 	var blocking := action == "guard" and direction == -incoming and not unblockable
+	if not blocking and consume_ward():
+		return
 	if blocking and age <= 0.135 and stats.spend(9):
 		impact(hero.position,"parry")
 		message("Defesa precisa • Ataque!")
@@ -286,10 +301,9 @@ func step(dt: float, axis: float, running: bool) -> bool:
 			message("Execução  −%d" % dealt)
 	if DAMAGE.has(action):
 		var active: float = age - STARTUP[action]
-		var reach := 99 if action in ["heavy","follow","finish"] else 114
 		if active >= 0 and active < 0.14:
 			for target in [foe,minion]:
-				if target.visible and target.stats.hp > 0 and blade.strike(hero.position,direction,reach,target.position,target.body):
+				if target.visible and target.stats.hp > 0 and blade.strike(hero.position,direction,reach(),target.position,target.body):
 					var amount: int = DAMAGE[action]
 					if boost:
 						amount = ceili(amount*FOCUS_BONUS)

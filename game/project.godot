@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Ecos dos Colossos"
 config/icon="res://lab/icon_placeholder.svg"
-config/version="0.4.2"
+config/version="0.4.3"
 run/main_scene="res://lab/chapter.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60

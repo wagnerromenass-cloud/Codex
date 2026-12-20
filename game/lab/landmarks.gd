@@ -38,12 +38,13 @@ func paint(layer: Node2D, item: int, pos: Vector2, width: float, tint: Color) ->
 
 func _draw() -> void:
 	for prop in VIEWS[section]:
+		var x: float = terrain.map_x(prop[1])
 		var base := 560.0
 		for tile in terrain.floors:
-			if tile.position.x<=prop[1] and prop[1]<tile.end.x:
+			if tile.position.x<=x and x<tile.end.x:
 				base = tile.position.y
 		var tint := Color(["b7bfc9","788aa7","c28773","5a7b96","819abc","ad795d"][zone])
-		paint(self,prop[0],Vector2(prop[1],base+8),prop[2],tint)
+		paint(self,prop[0],Vector2(x,base+8),prop[2],tint)
 	for tile in terrain.floors:
 		for i in range(0,int(tile.size.x)-80,149):
 			var x: float = tile.position.x+70+i

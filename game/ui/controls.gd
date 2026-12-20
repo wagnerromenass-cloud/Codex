@@ -295,6 +295,11 @@ func draw_quest(chapter, origin: Vector2) -> void:
 		duel.flasks,chapter.journal.shards,int(chapter.journal.has("seal"))]
 	pad.draw_string_outline(font,origin+Vector2(0,71),totals,0,-1,14,4,Color("09101b"))
 	pad.draw_string(font,origin+Vector2(0,71),totals,0,-1,14,gold)
+	var wings := "Asas de jade  %d/3"%chapter.trials.count
+	if duel.ward:
+		wings += "   •   Escudo ativo"
+	pad.draw_string_outline(font,origin+Vector2(0,92),wings,0,-1,15,4,Color("09101b"))
+	pad.draw_string(font,origin+Vector2(0,92),wings,0,-1,15,Color("89f6e3"))
 	var label: String = chapter.objective()
 	if chapter.journal.failed:
 		label = "Falha ao salvar • progresso em memória"
@@ -303,6 +308,8 @@ func draw_quest(chapter, origin: Vector2) -> void:
 	ICON.plaque(pad,mid-Vector2(0,7),414,40)
 	pad.draw_string(TITLE,mid-Vector2(230,0),label,HORIZONTAL_ALIGNMENT_CENTER,460,19,gold)
 	var warning: String = chapter.peril.hint()
+	if not warning:
+		warning = chapter.trials.hint
 	if warning:
 		ICON.plaque(pad,mid+Vector2(0,48),356,35)
 		draw_caption(warning,mid+Vector2(0,54),Color("ffca89"))

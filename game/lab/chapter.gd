@@ -3,8 +3,9 @@ extends Node2D
 const Route := preload("res://lab/route.gd")
 const Journal := preload("res://lab/journal.gd")
 const RELICS := preload("res://art/relics.png")
-const MID := 2650.0
-const EXIT := 4980.0
+var midpoint_x: float
+var exit_x: float
+var trials
 var route: Route
 var journal: Journal
 var peril := preload("res://lab/peril.gd").new()
@@ -31,7 +32,12 @@ func enter(index: int, middle := false, returning := false) -> void:
 	journal.section = index
 	journal.midpoint = middle
 	route = Route.new(index)
-	world.rebuild(route.floors,route.ledges,[230,4750]+interior_lights())
+	midpoint_x = route.map_x(2650)
+	exit_x = route.map_x(4980)
+	world.rebuild(route.floors,route.ledges,[230,route.map_x(4750)]+interior_lights())
+	trials = preload("res://lab/trials.gd").new()
+	world.terrain.add_child(trials)
+	trials.setup(self)
 	var art := preload("res://lab/landmarks.gd").new()
 	world.terrain.add_child(art)
 	art.setup(index,route)
@@ -41,12 +47,13 @@ func enter(index: int, middle := false, returning := false) -> void:
 	prompt = ""
 	revive()
 	if returning:
-		place(4760)
+		place(route.map_x(4760))
 
 # Uma chama precisa de espaço livre acima da taça e deve ficar longe dos espinhos.
 func interior_lights() -> Array:
 	var flames := []
-	for x in [1120,1810,2850,3440]:
+	for local_x in [1120,1810,2850,3440]:
+		var x: float = route.map_x(local_x)
 		var clear := true
 		for ledge in route.ledges:
 			if absf(ledge.get_center().x-x)<ledge.size.x*0.5+58 and world_height(x)-ledge.position.y<191:
@@ -74,7 +81,8 @@ func place(x: float) -> void:
 
 func revive() -> void:
 	duel.reset()
-	place(MID if journal.midpoint else 420.0)
+	trials.reset()
+	place(midpoint_x if journal.midpoint else 420.0)
 	next_enemy()
 
 func next_enemy() -> void:
@@ -86,8 +94,8 @@ func next_enemy() -> void:
 		foe.change("dead")
 		foe.hide()
 		return
-	var x: float = Route.CENTERS[wave]
-	foe.deploy(route.foes[wave],Vector2(x,world.surface(x)),Route.LANES[wave])
+	var x: float = route.map_x(Route.CENTERS[wave])
+	foe.deploy(route.foes[wave],Vector2(x,world.surface(x)),Route.LANES[wave]+Vector2.ONE*route.offsets[wave])
 
 func near(at: Vector2) -> bool:
 	return absf(at.x-hero.position.x)<98 and absf(at.y-hero.position.y)<55
@@ -95,6 +103,10 @@ func near(at: Vector2) -> bool:
 func objective() -> String:
 	if journal.finished:
 		return "Capítulo concluído  •  Portão aberto"
+	if trials.seconds>0:
+		return "Brasas  %d/3   •   %.1f s  →"%[trials.collected,trials.seconds]
+	if trials.in_span>=0:
+		return "Asa de jade no alto" if not journal.has("wing%d"%trials.in_span) else "Travessia  •  Asa obtida"
 	if not journal.has("seal") and (wave==3 or (hero.position.x >= route.seal.x-640 and absf(foe.position.x-hero.position.x)>345)):
 		return "Ative o selo no alto "+bearing(route.seal.x)
 	if wave<3:
@@ -116,13 +128,21 @@ func tick(dt: float) -> void:
 	if duel.action=="dead":
 		return
 	if hero.position.y>875:
-		duel.stats.damage(20)
+		var protected_fall: bool = duel.consume_ward()
+		if not protected_fall:
+			duel.stats.damage(20)
 		if duel.stats.hp==0:
 			duel.begin("dead")
 		else:
 			duel.begin("free")
-			place(MID if journal.midpoint else 420.0)
-			duel.message("Queda  −20")
+			var back := midpoint_x if journal.midpoint else 420.0
+			if trials.in_span>=0:
+				back = trials.bank
+			place(back)
+			duel.message("Escudo de jade" if protected_fall else "Queda  −20")
+		return
+	trials.advance(dt)
+	if duel.action=="dead":
 		return
 	if wave<3 and foe.phase=="dead":
 		if not journal.has("enemy%d"%wave):
@@ -140,7 +160,7 @@ func tick(dt: float) -> void:
 		var key := "shard%d"%i
 		if not journal.has(key) and (hero.position-Vector2(0,44)).distance_to(route.fragments[i])<60:
 			reward(key,1,"Fragmento  +1")
-	if hero.position.x>=MID and not journal.midpoint and wave>=2 and hero.is_on_floor() and hero.position.y>=world.surface(hero.position.x)-5 and duel.action!="dead":
+	if trials.in_span<0 and hero.position.x>=midpoint_x and not journal.midpoint and wave>=2 and hero.is_on_floor() and hero.position.y>=world.surface(hero.position.x)-5 and duel.action!="dead":
 		journal.midpoint = true
 		journal.save()
 		duel.stats.reset()
@@ -165,7 +185,7 @@ func update_prompt() -> void:
 	elif near(route.secret) and not journal.has("secret"):
 		task = "secret"
 		prompt = "Revelar passagem"
-	elif near(Vector2(EXIT,world.surface(EXIT))) and wave==3 and journal.has("seal"):
+	elif near(Vector2(exit_x,world.surface(exit_x))) and wave==3 and journal.has("seal"):
 		if journal.section < Route.PATHS.size()-1:
 			task = "next"
 			prompt = "Avançar"
@@ -192,7 +212,13 @@ func interact() -> void:
 			reward(task,6,"Baú  +6  •  Cura")
 		"secret":
 			reward(task,10,"Passagem secreta  +10")
-			place(4610)
+			# Levar o jogador à próxima arena útil, sem obrigar a refazer o trecho.
+			var destination := 4690.0
+			if not journal.has("seal"):
+				destination = 420.0 if route.seal.x<route.floors[0].end.x else (1840.0 if route.seal.x<route.floors[1].end.x else 3570.0)
+			elif wave<3:
+				destination = [500.0,1850.0,3570.0][wave]
+			place(route.map_x(destination))
 		"next","back":
 			enter(journal.section+(1 if task=="next" else -1),false,task=="back")
 			journal.save()
@@ -220,10 +246,10 @@ func _draw() -> void:
 	if not route:
 		return
 	var glow := 0.5+0.5*sin(elapsed*2.5) if duel.fx else 0.5
-	icon(7 if wave==3 and journal.has("seal") else 6,Vector2(EXIT,world.surface(EXIT)),Vector2(268,274))
+	icon(7 if wave==3 and journal.has("seal") else 6,Vector2(exit_x,world.surface(exit_x)),Vector2(268,274))
 	if journal.section>0:
 		icon(7,Vector2(60,world.surface(60)),Vector2(159,184),Color(0.75,0.84,1,0.85))
-	icon(2,Vector2(MID,world.surface(MID)),Vector2(102,145),Color.WHITE if journal.midpoint else Color(0.7,0.7,0.78))
+	icon(2,Vector2(midpoint_x,world.surface(midpoint_x)),Vector2(102,145),Color.WHITE if journal.midpoint else Color(0.7,0.7,0.78))
 	icon(5,route.seal,Vector2(122,118))
 	if not journal.has("seal"):
 		icon(3,route.seal-Vector2(0,67+glow*6),Vector2(57,64))

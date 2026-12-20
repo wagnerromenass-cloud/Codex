@@ -35,7 +35,9 @@ var boss_rage := false
 
 func restart(index: int, x: float) -> void:
 	section = index
-	schedule = SCENES[index]
+	schedule = []
+	for event in SCENES[index]:
+		schedule.append([chapter.route.map_x(event[0]),event[1]])
 	cursor = 0
 	while cursor<schedule.size() and schedule[cursor][0]<x:
 		cursor += 1
