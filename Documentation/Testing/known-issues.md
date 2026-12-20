@@ -26,3 +26,9 @@ As quatro Skills não apareceram no catálogo automático desta sessão. Leitura
 - Android sem aparelho conectado. O ADB não encontrou daemon local durante a exportação. A verificação do pacote é independente da instalação. Confirmar recortes de tela, latência, gesto de pausa e perda de foco no POCO F6.
 - Desenhos técnicos PLACEHOLDER simplificam anatomia, pedra, vegetação e tecido. Não atingem V1. A subida por salto não inclui animação de apoiar as mãos. Ajustar escala e pivôs na Fase 3 se autorizada.
 - Não misturar APKs de fontes de depuração diferentes em uma atualização. Se houver conflito de assinatura, desinstalar apenas a versão de teste anterior do mesmo pacote, ciente de que os dados locais serão apagados.
+
+## 0.4.3 · pontos de atenção
+
+- Sem teste físico. Verificar leitura das pedras em 20:9, conforto das sequências, reação a arqueiros chegando à margem e latência de salto no POCO F6.
+- A gárgula tem três poses. A mira fica travada ao despertar. A variedade dos encontros e a dificuldade do relógio precisam de avaliação em partidas sem assistência.
+- O APK 0.4.2 da release v0.4.2-android e o da versão ecos-teste-410daac têm certificados diferentes. Se o Android bloquear a atualização, manter o antigo e instalar Ecos Travessias em paralelo. O progresso é independente, sem transferência automática.

@@ -33,3 +33,7 @@ Proposta de recuperação — morte reinicia o encontro pelo último ponto segur
 Uma base pequena, uma região, um protagonista, um tipo de inimigo comum e um chefe. Entregar controles nas duas plataformas, interface, áudio básico e APK funcional. Excluir multiplayer, monetização, mundo aberto gigantesco, fabricação complexa e coleção de chefes. Combos extensos e gamepad ficam fora do corte básico.
 
 A demonstração decisiva será completar o percurso, incluindo uma queda recuperável e uma retomada após fechar o aplicativo. Ver [backlog](../Development/mvp-backlog.md), [controles](overview.md), [combate](combat-architecture.md), [escalada](climbing-architecture.md) e [bíblia visual](../Development/art/visual-bible.md).
+
+## Fase 4 · O Despertar das Ruínas · 0.4.3
+
+Cada trecho intercala três arenas com duas travessias originais. Há espaço para aprender a janela do salto antes de misturar elevadores, embarcações de pedra, plataformas quebradiças e plantas que mordem. O caminho alto recompensa precisão e exploração. O inferior oferece uma prova de velocidade em oito dos dez trechos. A Vigília dá um intervalo sem plantas ou emboscada. Ver [pistas e recompensas](../Development/controls.md). A largura total das dez seções passou de 51.200 a 78.855 unidades lógicas. Medir tempo de jogo separadamente.

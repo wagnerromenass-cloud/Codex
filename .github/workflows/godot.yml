@@ -65,7 +65,8 @@ jobs:
       # Link direto para o celular: cada push vira uma Release; a mais recente fica em
       # https://github.com/<dono>/<repo>/releases/latest/download/Ecos.apk
       - name: Publicar APK para download direto
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        # O pacote 0.4.3 tem duas variantes assinadas localmente, publicadas em conjunto.
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name != 'development/ecos-0.4.3'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

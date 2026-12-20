@@ -84,3 +84,10 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - VALIDAÇÃO VISUAL — capturas em Linux com Xvfb e OpenGL 3, 1280×720: nome grande na entrada, barra grande no rodapé com marcas de 60% e 25% e número da fase, rugido, sombra do salto, onda e título de vitória. Corrigidos: entrada não disparava com a Sentinela em patrulha; chefe ficava no ar quando o salto era interrompido; título de vitória aparecia devagar demais.
 - AJUSTES DE TESTE — a luta da Sentinela no capítulo pula a entrada e espera condições em vez de quadros fixos.
 - NÃO EXECUTADO — luta completa no celular, justiça dos padrões e vencer sem dano.
+
+## 0.4.3 · Travessias · integração sobre 410daac
+
+- APROVADO — ci/check.sh com Godot 4.7.2 oficial. Importação, análise, inicialização e 552 verificações por perfil simulado de 30 e 60 FPS. Base 44, combate 75, capítulo 310 e travessias 123. Sem falha na revisão integrada. Uma execução anterior foi descartada porque a árvore de trabalho mudou durante a integração dos cinco commits de combate.
+- APROVADO — testes com o controlador real nos 20 vãos de ida e volta e a partir do primeiro patamar dos desvios altos. Sem inimigos ou perigos ambientais antigos nesses casos, fôlego reposto entre saltos e mordida desativada no percurso geométrico. Dano, aviso, queda, quebra, retorno das pedras, deslocamento do jogador, gárgula, recompensa, repetição e proteção testados em casos isolados. Ajustes na suíte inicial para comparar deslocamento relativo na balsa e aguardar a aterrissagem após sair da borda de um desvio.
+- VALIDAÇÃO ESTÁTICA — inspeção das capturas em tela virtual e dos recortes do novo atlas. Reflexos e dificuldade em aparelho real ainda não avaliados.
+- BLOQUEADO — sem celular físico. NÃO EXECUTADO — partida manual do início ao fim e medição de desempenho Android.

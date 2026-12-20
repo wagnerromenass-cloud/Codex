@@ -16,3 +16,7 @@ Fase 0 concluída em wagnerromenass-cloud/Codex. Fase 1 integrada na main. Fase 
 | 9 · Compilação e distribuição | 8, presets, SDK e templates | gerar APK e build PC, conferir hashes e artefatos | divergência de versões, fixar ferramentas | instalação limpa e ciclo offline aprovado | X1 |
 
 Usar builds internos de teste quando autorizados nas fases anteriores. Publicação externa de versões exige autorização própria.
+
+### Fase 4 · revisão 0.4.3
+
+Comparar o aprendizado no Refúgio, o ritmo da Ponte e a precisão do Portão. Observar retornos à margem, tempo entre tentativas, rotas evitadas e a leitura do aviso quando há arqueiro na margem. Aguardar avaliação do capítulo antes da próxima fase.

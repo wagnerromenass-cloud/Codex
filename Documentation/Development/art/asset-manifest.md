@@ -36,3 +36,7 @@ Para W04 usar pivô superior central no estandarte (0.5,0) e base central no bra
 Consultar [REF01](reference/REF01.png) obrigatoriamente. Provisórios em game/ — player/visual.gd (silhueta articulada), lab/backdrop.gd (arcos, torres e montanhas), lab/course.gd (piso e bandeiras), ui/controls.gd (interface) e lab/icon_placeholder.svg. Fora dos 18 grupos finais. Nenhum recorte de REF01 é usado na execução.
 
 No futuro, preparar res://art/hero/{idle,walk,run,jump,fall,land,mantle}.png pelos grupos H01, H03 e H04. Montar res://art/hero/hero_frames.tres com clipes homônimos. Associar ao filho Visual/Frames de player/player.tscn. Compensar o pivô de cada folha para manter os pés na origem, preservando alinhamento da mão na subida. O adaptador atual exibe o desenho provisório quando falta um clipe. Antes da integração final, manter land até o término do impacto e tratar mantle apenas quando existir transição de borda. Não alterar a cápsula para acompanhar a capa.
+
+### Recursos integrados na 0.4.3
+
+TR43 · game/art/trials.png · 1254 × 1254 RGBA · P0 · atlas original gerado com ImageGen para o projeto. Nove recortes com coordenadas em crossing_stone.gd. Plataforma com cristal e pedra rachada ancoradas na superfície, asa centrada, três poses de espinheiro ancoradas na raiz e três da gárgula (repouso, asas altas e baixas) com pivô de ataque ajustado. Rever recortes e fluidez na escala do telefone antes da produção comercial.

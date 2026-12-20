@@ -1,5 +1,14 @@
 # Ecos dos Colossos · estado persistente
 
+## Em teste · Fase 4 · 0.4.3 (8)
+
+- **Objetivo** — tornar a travessia uma escolha entre velocidade, risco e exploração. Nova branch development/ecos-0.4.3 sobre 410daac, com a Sentinela em três fases, postura, execução e IA preservadas. Godot 4.7.2, Compatibility. A Fase 5 permanece suspensa.
+- **Última implementação** — 3dfc639. Dez trechos com vinte abismos, plataformas variáveis, espinheiros, oito corridas e sete emboscadas. Três Asas de Jade por trecho. [Controles e pistas](controls.md). Principais arquivos em game/lab/route.gd, trials.gd, crossing_stone.gd, ambush.gd e chapter.gd.
+- **Decisões** — manter as chaves de coleta e os marcos do diário v1. Preservar a chave de depuração local da distribuição original. Separar a variante Travessias para instalações com certificado incompatível.
+- **Continuidade** — consultar [resultados](../Testing/test-results.md) e [limitações](../Testing/known-issues.md). Próxima tarefa é medir a experiência em telefone e colher exemplos de saltos injustos ou rotas repetitivas. Não iniciar a Fase 5.
+
+## Histórico
+
 - **Fase 2** — versão técnica 0.2.0 entregue para teste. Aguardar retorno e autorização expressa para a Fase 3.
 - **Git** — Fase 1 publicada em docs/ecos-fase-1 e integrada à main no commit 2991446. Desenvolvimento em development/ecos-fase-2. Workflow aprovado em e743d7f.
 - **Última entrega** — [percurso técnico](../../game/lab/course.tscn), corrida, salto, plataformas, retorno, câmera, controles PC e toque, pausa, limite de quadros e diagnóstico. APK ARM64 de depuração. Nenhum combate, progressão ou mapa definitivo.

@@ -33,3 +33,9 @@ Editor fixado na decisão 005. Definir alvos de exportação PC antes da distrib
 Godot 4.7.2 estável oficial e template de depuração da mesma revisão disponível. Nenhuma migração. O projeto usa Compatibility, ETC2/ASTC habilitado para exportação, 1280 × 720 horizontais com expansão e física independente do limite de renderização. Camadas 1, 2 e 3 representam terreno, personagem e plataformas. Preferir enumeração de estados visuais por nome ao custo de um sistema de estados complexo neste percurso.
 
 APK de teste ARM64, exportação padrão sem Gradle personalizado. A assinatura de depuração pode mudar entre builds. Uso de produção e distribuição em loja continuam fora de escopo. Para reverter a fundação, a main foi mantida no fechamento documental 2991446 durante esta fase.
+
+## 0.4.3 · preservar a progressão na ampliação
+
+Route.map_x converte coordenadas das arenas antigas usando a largura dos dois vãos. O mesmo deslocamento atende patrulhas, avisos ambientais, marcos, iluminação e câmera. Os identificadores das seções e recompensas antigas continuam válidos. Trials gerencia os desafios por travessia. CrossingStone separa colisão e cronômetro da apresentação. Ambush fixa a mira no despertar e reaproveita as janelas de contato da espada. Uma queda não letal retorna à margem de entrada. Morte continua usando o marco salvo. Benefício de três asas reaplicado no renascimento, sem duplicar fragmentos.
+
+Distribuição Android em duas variantes de teste. O certificado da versão pública original difere do APK gerado no runner de 410daac. Para esta branch, o job de CI valida e exporta, e a distribuição dos dois pacotes assinados localmente ocorre em conjunto. Usar ci/android.sh depois de ci/check.sh. Para reproduzir o pacote separado, executar bash ci/android-parallel.sh no commit desejado. Nenhum keystore deve entrar no repositório.
