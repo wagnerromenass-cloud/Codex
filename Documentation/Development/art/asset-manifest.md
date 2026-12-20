@@ -40,3 +40,7 @@ No futuro, preparar res://art/hero/{idle,walk,run,jump,fall,land,mantle}.png pel
 ### Recursos integrados na 0.4.3
 
 TR43 · game/art/trials.png · 1254 × 1254 RGBA · P0 · atlas original gerado com ImageGen para o projeto. Nove recortes com coordenadas em crossing_stone.gd. Plataforma com cristal e pedra rachada ancoradas na superfície, asa centrada, três poses de espinheiro ancoradas na raiz e três da gárgula (repouso, asas altas e baixas) com pivô de ataque ajustado. Rever recortes e fluidez na escala do telefone antes da produção comercial.
+
+## DEV-044 · Devorador dos Sinos
+
+`game/art/toll.png` · atlas RGBA 1254 × 1254 de arte original gerada por IA para o projeto. Prioridade alta, integrado em teste. Duas poses da cabeça e duas da garra com sinos. Origem da garra no centro inferior. Recortes em `lab/bell_eater.gd`. Pendente revisão de autoria/licença para uso comercial e quadros intermediários de dedos, mandíbula e correntes para acabamento final.

@@ -32,3 +32,9 @@ As quatro Skills não apareceram no catálogo automático desta sessão. Leitura
 - Sem teste físico. Verificar leitura das pedras em 20:9, conforto das sequências, reação a arqueiros chegando à margem e latência de salto no POCO F6.
 - A gárgula tem três poses. A mira fica travada ao despertar. A variedade dos encontros e a dificuldade do relógio precisam de avaliação em partidas sem assistência.
 - O APK 0.4.2 da release v0.4.2-android e o da versão ecos-teste-410daac têm certificados diferentes. Se o Android bloquear a atualização, manter o antigo e instalar Ecos Travessias em paralelo. O progresso é independente, sem transferência automática.
+
+## 0.4.4 · pontos para o teste no celular
+
+- Um diário já concluído não força novos bloqueios. Repetir capítulo apaga o progresso daquela instalação após confirmação. Para testar desde o começo sem tocar no original, prefira uma instalação nova de Travessias.
+- A cabeça e a garra alternam poses. Falta animar continuidade de mandíbula e dedos. As capturas de PC não validam latência de toque, aquecimento ou fluidez no POCO F6.
+- Os três confrontos compartilham o padrão de pancada. Variam os elos. Avaliar se a segunda e terceira aparições ainda surpreendem, se a pessoa entende a pista de Mara e se o intervalo para contra-atacar é justo com toque.

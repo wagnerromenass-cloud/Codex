@@ -37,3 +37,6 @@ A demonstração decisiva será completar o percurso, incluindo uma queda recupe
 ## Fase 4 · O Despertar das Ruínas · 0.4.3
 
 Cada trecho intercala três arenas com duas travessias originais. Há espaço para aprender a janela do salto antes de misturar elevadores, embarcações de pedra, plataformas quebradiças e plantas que mordem. O caminho alto recompensa precisão e exploração. O inferior oferece uma prova de velocidade em oito dos dez trechos. A Vigília dá um intervalo sem plantas ou emboscada. Ver [pistas e recompensas](../Development/controls.md). A largura total das dez seções passou de 51.200 a 78.855 unidades lógicas. Medir tempo de jogo separadamente.
+
+## Teste narrativo 0.4.4
+[O sino dos feridos](enredo.md) liga os selos à busca por Mara. O Devorador dos Sinos intercepta o caminho três vezes. O protagonista só consegue destruir as amarras. A escalada do Guardião permanece fora deste capítulo de testes.

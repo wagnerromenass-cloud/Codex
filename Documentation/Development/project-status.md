@@ -1,6 +1,13 @@
 # Ecos dos Colossos · estado persistente
 
-## Em teste · Fase 4 · 0.4.3 (8)
+## Fase 4 · 0.4.4 (9) · O Devorador dos Sinos
+
+- Branch development/ecos-0.4.4 sobre d2e2345. Código 209b9e5. Godot 4.7.2 Compatibility, Android ARM64.
+- Objetivo desta entrega de teste — tornar o humano vulnerável e dar motivo à travessia. [Proposta narrativa](../Architecture/enredo.md) com Mara e os feridos nos dez trechos.
+- Encontro obrigatório nos trechos 1, 3 e 7 em game/lab/bell_eater.gd e chapter.gd. Diário v1 com chave bells por trecho. Emboscadas em ambush.gd, patrulha em combat/sentinel.gd, travessias em route.gd. [Controles](controls.md).
+- Consultar [testes](../Testing/test-results.md) e [pendências](../Testing/known-issues.md). Próximo passo é observar reação às emboscadas, leitura da garra e conforto dos saltos no telefone. Aguardar retorno. Fase 5 suspensa.
+
+## Versão anterior · Fase 4 · 0.4.3 (8)
 
 - **Objetivo** — tornar a travessia uma escolha entre velocidade, risco e exploração. Nova branch development/ecos-0.4.3 sobre 410daac, com a Sentinela em três fases, postura, execução e IA preservadas. Godot 4.7.2, Compatibility. A Fase 5 permanece suspensa.
 - **Última implementação** — 3dfc639. Dez trechos com vinte abismos, plataformas variáveis, espinheiros, oito corridas e sete emboscadas. Três Asas de Jade por trecho. [Controles e pistas](controls.md). Principais arquivos em game/lab/route.gd, trials.gd, crossing_stone.gd, ambush.gd e chapter.gd.

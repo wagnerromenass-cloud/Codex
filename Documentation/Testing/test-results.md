@@ -91,3 +91,10 @@ Em próximas entradas informe revisão, comandos, critério, observações, stat
 - APROVADO — testes com o controlador real nos 20 vãos de ida e volta e a partir do primeiro patamar dos desvios altos. Sem inimigos ou perigos ambientais antigos nesses casos, fôlego reposto entre saltos e mordida desativada no percurso geométrico. Dano, aviso, queda, quebra, retorno das pedras, deslocamento do jogador, gárgula, recompensa, repetição e proteção testados em casos isolados. Ajustes na suíte inicial para comparar deslocamento relativo na balsa e aguardar a aterrissagem após sair da borda de um desvio.
 - VALIDAÇÃO ESTÁTICA — inspeção das capturas em tela virtual e dos recortes do novo atlas. Reflexos e dificuldade em aparelho real ainda não avaliados.
 - BLOQUEADO — sem celular físico. NÃO EXECUTADO — partida manual do início ao fim e medição de desempenho Android.
+
+## 0.4.4 (9) · código 209b9e5
+
+- APROVADO localmente com Godot 4.7.2 em ci/check.sh. Importação, verificação individual dos scripts e inicialização. Em cada simulação a 30 e 60 FPS, 44 verificações básicas, 75 de combate, 328 de capítulo e 125 de travessias. Zero falhas. A frequência fixa não mede desempenho.
+- A primeira execução de capítulo falhou no quarto elo da Galeria e gerou falhas em cascata na progressão. A exposição passou de 2,15 para 2,65 s. Repetição aprovada. O teste posiciona o herói por script, verifica bloqueio do portão, dano único, golpes, avanço e diário. Também se verificou ocultação e retorno da gárgula.
+- VALIDAÇÃO ESTÁTICA das capturas em execução de teste no PC, com renderização por software. Conferidos o aviso, a presença da cabeça na ponte e o elo na garra. NÃO EXECUTADO em telefone. Ainda sem medida de latência ou dificuldade com controles reais.
+- APROVADO em ambos os APKs locais. Verificação de assinatura com apksigner, mesmo certificado da 0.4.3, versão 9, API mínima 24, arm64-v8a, integridade ZIP e SHA-256. Instalação sobre diário anterior ainda não testada.
