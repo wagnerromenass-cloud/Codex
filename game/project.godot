@@ -2,6 +2,8 @@ config_version=5
 
 [application]
 config/name="Ecos dos Colossos"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Ecos-044-Guarda"
 config/icon="res://lab/icon_placeholder.svg"
 config/version="0.4.4"
 run/main_scene="res://lab/chapter.tscn"
@@ -17,6 +19,7 @@ window/handheld/orientation=0
 
 [physics]
 common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=12
 2d/default_gravity=1750.0
 
 [layer_names]

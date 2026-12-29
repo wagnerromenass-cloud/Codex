@@ -15,6 +15,8 @@ for script in combat/*.gd lab/*.gd player/*.gd ui/*.gd tests/*.gd; do
 done
 run_godot startup --quit-after 60
 for fps in 30 60; do
+    run_godot "guard-$fps" --fixed-fps "$fps" --script tests/guard_motion.gd --quit-after 2200
+    grep -E '^GUARD [1-9][0-9]* FAILURES 0 ' "../build/guard-$fps.log"
     run_godot "tests-$fps" --fixed-fps "$fps" --script tests/smoke.gd --quit-after 900
     grep -E '^CHECKS [1-9][0-9]* FAILURES 0$' "../build/tests-$fps.log"
     run_godot "duel-$fps" --fixed-fps "$fps" --script tests/duel.gd --quit-after 5000

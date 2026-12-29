@@ -16,7 +16,11 @@ var menu := VBoxContainer.new()
 var pause_button := Button.new()
 var pad := Node2D.new()
 var hint_left := 5.0
-var elapsed := 0.0
+var sample_start := 0
+var previous_frame := 0
+var frames_seen := 0
+var peak_usec := 0
+var simulated := 0.0
 var touch_mode := DisplayServer.is_touchscreen_available() or OS.has_feature("android")
 
 func _ready() -> void:
@@ -150,6 +154,7 @@ func toggle_pause() -> void:
 	duel.calm()
 	get_tree().paused = not get_tree().paused
 	menu.visible = get_tree().paused
+	reset_meter()
 	var chapter = get_parent().chapter
 	menu.get_child(6).visible = chapter != null and chapter.journal.finished
 	menu.get_child(6).text = "Repetir capítulo"
@@ -199,20 +204,51 @@ func toggle_limit() -> void:
 
 func toggle_meter() -> void:
 	meter.visible = not meter.visible
+	reset_meter()
+
+func reset_meter() -> void:
+	sample_start = 0
+	meter.text = "%d FPS  •  escala %.2fx" % [Engine.get_frames_per_second(), Engine.time_scale]
+
+func _physics_process(dt: float) -> void:
+	if meter.visible and sample_start != 0 and not get_tree().paused:
+		simulated += dt
 
 func _process(dt: float) -> void:
 	if not menu.visible:
 		hint_left = maxf(0,hint_left-dt)
 		pad.queue_redraw()
-	elapsed += dt
-	if not meter.visible or elapsed < 0.35:
+	if not meter.visible or get_tree().paused:
 		return
-	elapsed = 0
+	var now := Time.get_ticks_usec()
+	if sample_start == 0:
+		begin_sample(now)
+		return
+	frames_seen += 1
+	peak_usec = maxi(peak_usec, now - previous_frame)
+	previous_frame = now
+	var seconds := (now - sample_start) * 0.000001
+	if seconds < 0.5:
+		return
 	var memory := Performance.get_monitor(Performance.MEMORY_STATIC)
 	var mem := "%.1f MiB" % (memory/1048576) if memory > 0 else "n/d"
-	meter.text = "%d FPS   •   quadro %.1f ms   •   memória estática %s\n%d nós   •   %s   •   %d chamadas de desenho" % [
-		Engine.get_frames_per_second(),dt*1000,mem,get_tree().get_node_count(),
-		RenderingServer.get_current_rendering_method(),Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)]
+	meter.text = "%.1f FPS  •  escala %.2fx  •  simulação %.2fx\n" % [
+		frames_seen / seconds, Engine.time_scale, simulated / seconds]
+	meter.text += "Quadro %.1f ms  •  pico %.1f ms  •  processamento %.1f ms  •  física %.1f ms\n" % [
+		seconds * 1000 / frames_seen, peak_usec * 0.001,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000,
+		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000]
+	meter.text += "%s  •  %d nós  •  %s  •  %d chamadas de desenho" % [
+		mem, get_tree().get_node_count(), RenderingServer.get_current_rendering_method(),
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)]
+	begin_sample(now)
+
+func begin_sample(now: int) -> void:
+	sample_start = now
+	previous_frame = now
+	frames_seen = 0
+	peak_usec = 0
+	simulated = 0.0
 
 func draw_pad() -> void:
 	var gold := Color("f8d7a5")

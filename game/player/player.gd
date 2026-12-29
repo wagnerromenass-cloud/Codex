@@ -74,4 +74,5 @@ func _physics_process(dt: float) -> void:
 	else:
 		state = &"run" if absf(velocity.x) > WALK else &"walk"
 	$Visual.present(state, facing, velocity, dt)
-	duel.present()
+	var dx := get_position_delta().x - get_platform_velocity().x * dt
+	duel.present(dx,dt)

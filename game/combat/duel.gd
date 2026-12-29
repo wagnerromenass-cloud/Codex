@@ -68,6 +68,7 @@ var victim = null
 var victory_time := 0.0
 var white_time := 0.0
 var pose := preload("res://combat/pose.gd").new()
+var guard_walk := preload("res://combat/guard_walk.gd").new()
 var action := "free"
 var age := 0.0
 var direction := 1
@@ -115,6 +116,8 @@ func _ready() -> void:
 	add_child(minion)
 	minion.dismiss()
 	add_child(audio)
+	hero.add_child(guard_walk)
+	guard_walk.reset()
 	hero.add_child(pose)
 	pose.hide()
 	blood_at.resize(BLOOD_POOL)
@@ -135,6 +138,7 @@ func begin(next: String) -> void:
 	chain = false
 
 func reset() -> void:
+	guard_walk.reset()
 	begin("free")
 	flasks = 3
 	riposte = 0
@@ -391,7 +395,7 @@ const SEQUENCES := {
 	"light":[0,1,2,3,12], "follow":[4,5,6,7,13], "finish":[8,9,10,11,4],
 	"heavy":[9,9,10,11,4], "counter":[14,1,2,3,12]}
 
-func present() -> void:
+func present(dx := 0.0, dt := 0.0) -> void:
 	var frame := -1
 	if SEQUENCES.has(action):
 		var t: float = age-STARTUP[action]
@@ -407,7 +411,13 @@ func present() -> void:
 			"heal": frame = 12
 			"hurt": frame = 15 if age<0.17 else 14
 			"dead": frame = 15
-	if action=="dead" and age>=0.17:
+	var grounded_guard: bool = action == "guard" and hero.is_on_floor()
+	if guard_walk.visible and not grounded_guard:
+		guard_walk.reset()
+	if grounded_guard:
+		pose.hide()
+		guard_walk.advance(dx,dt,direction,frame == 14)
+	elif action=="dead" and age>=0.17:
 		pose.show_pose(7,direction)
 	elif frame>=0:
 		pose.show_action(frame,direction,action=="dodge")
