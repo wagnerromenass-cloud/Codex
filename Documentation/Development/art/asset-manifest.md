@@ -44,3 +44,11 @@ TR43 · game/art/trials.png · 1254 × 1254 RGBA · P0 · atlas original gerado 
 ## DEV-044 · Devorador dos Sinos
 
 `game/art/toll.png` · atlas RGBA 1254 × 1254 de arte original gerada por IA para o projeto. Prioridade alta, integrado em teste. Duas poses da cabeça e duas da garra com sinos. Origem da garra no centro inferior. Recortes em `lab/bell_eater.gd`. Pendente revisão de autoria/licença para uso comercial e quadros intermediários de dedos, mandíbula e correntes para acabamento final.
+
+## SINOS-044 • Folhas da serpente
+Arte gerada por IA a partir dos estudos do projeto e das referências fornecidas.
+bell_heads.png traz três poses de cabeça e pescoço. bell_limbs.png contém ombro,
+tronco, braço, antebraço e garras. bell_trail.png reúne cauda, sino, elo e
+corrente. bell_omen.png é a silhueta do selo e do menu, importada a 1024 px.
+As quatro folhas estão em game/art. A antiga toll.png permanece no projeto.
+Revisar os direitos de distribuição antes de uma publicação comercial.

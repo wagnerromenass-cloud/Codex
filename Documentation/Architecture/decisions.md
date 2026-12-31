@@ -39,3 +39,12 @@ APK de teste ARM64, exportação padrão sem Gradle personalizado. A assinatura 
 Route.map_x converte coordenadas das arenas antigas usando a largura dos dois vãos. O mesmo deslocamento atende patrulhas, avisos ambientais, marcos, iluminação e câmera. Os identificadores das seções e recompensas antigas continuam válidos. Trials gerencia os desafios por travessia. CrossingStone separa colisão e cronômetro da apresentação. Ambush fixa a mira no despertar e reaproveita as janelas de contato da espada. Uma queda não letal retorna à margem de entrada. Morte continua usando o marco salvo. Benefício de três asas reaplicado no renascimento, sem duplicar fragmentos.
 
 Distribuição Android em duas variantes de teste. O certificado da versão pública original difere do APK gerado no runner de 410daac. Para esta branch, o job de CI valida e exporta, e a distribuição dos dois pacotes assinados localmente ocorre em conjunto. Usar ci/android.sh depois de ci/check.sh. Para reproduzir o pacote separado, executar bash ci/android-parallel.sh no commit desejado. Nenhum keystore deve entrar no repositório.
+
+## Prévia local Sinos 0.4.4 • Fase 4
+Base Guarda a366e4f. A apresentação separada lê o controlador do encontro.
+A garra acompanha o ponto de impacto, com os dedos apoiados durante REST.
+Não deslocar a colisão para corrigir enquadramento. Conservar a chave bells,
+o diário v1 e os controles. Identificador de instalação próprio para comparar
+com Guarda. Riscos a verificar incluem sobreposição com HUD, pose no limite
+direito, tremor, custos de transparência e retomada. Para reverter, usar a
+instalação anterior, que conserva seu próprio progresso.

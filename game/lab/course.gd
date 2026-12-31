@@ -10,6 +10,7 @@ const LEDGES := [Rect2(850,445,245,24), Rect2(1180,345,230,24),
 @export var campaign := false
 @export var save_path := "user://capitulo-1.json"
 var chapter
+var practice
 var floor_tiles := GROUND
 var platforms := LEDGES
 var terrain := Node2D.new()
@@ -105,6 +106,9 @@ func _draw() -> void:
 			draw_line(rect.position,rect.position+Vector2(rect.size.x,0),Color("ebc698c0"),1.5)
 
 func restart_duel() -> void:
+	if practice:
+		practice.start_round(chapter)
+		return
 	if campaign:
 		chapter.revive()
 		return

@@ -38,3 +38,8 @@ As quatro Skills não apareceram no catálogo automático desta sessão. Leitura
 - Um diário já concluído não força novos bloqueios. Repetir capítulo apaga o progresso daquela instalação após confirmação. Para testar desde o começo sem tocar no original, prefira uma instalação nova de Travessias.
 - A cabeça e a garra alternam poses. Falta animar continuidade de mandíbula e dedos. As capturas de PC não validam latência de toque, aquecimento ou fluidez no POCO F6.
 - Os três confrontos compartilham o padrão de pancada. Variam os elos. Avaliar se a segunda e terceira aparições ainda surpreendem, se a pessoa entende a pista de Mara e se o intervalo para contra-atacar é justo com toque.
+
+## Sinos 0.4.4
+Validar no POCO F6 temperatura, legibilidade, gesto Voltar, multitouch e retomada.
+Verificar o Windows nativo. Em ângulos extremos, plataformas da campanha podem
+ocultar partes da criatura. As plataformas laterais foram omitidas só no treino.

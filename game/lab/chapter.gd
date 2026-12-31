@@ -10,6 +10,7 @@ var giant := preload("res://lab/bell_eater.gd").new()
 var route: Route
 var journal: Journal
 var peril := preload("res://lab/peril.gd").new()
+var echo := preload("res://lab/bell_echo.gd").new()
 var wave := 0
 var prompt := ""
 var task := ""
@@ -24,12 +25,16 @@ var entrance := 0.0
 func start(path: String) -> void:
 	z_index = -2
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(echo)
 	add_child(giant)
 	giant.z_index = 1
 	add_child(peril)
 	peril.z_index = 5
 	journal = Journal.new(path)
-	enter(journal.section,journal.midpoint)
+	if world.practice:
+		world.practice.start_round(self)
+	else:
+		enter(journal.section,journal.midpoint)
 
 func enter(index: int, middle := false, returning := false) -> void:
 	journal.section = index
@@ -37,10 +42,16 @@ func enter(index: int, middle := false, returning := false) -> void:
 	route = Route.new(index)
 	midpoint_x = route.map_x(2650)
 	exit_x = route.map_x(4980)
-	world.rebuild(route.floors,route.ledges,[230,route.map_x(4750)]+interior_lights())
+	if world.practice:
+		# A pista de treino não tem aventuras secundárias ou coletas.
+		route.ledges.clear()
+		world.rebuild(route.floors,route.ledges,[exit_x-1130,exit_x+51])
+	else:
+		world.rebuild(route.floors,route.ledges,[230,route.map_x(4750)]+interior_lights())
 	trials = preload("res://lab/trials.gd").new()
 	world.terrain.add_child(trials)
 	trials.setup(self)
+	trials.visible = not world.practice
 	var art := preload("res://lab/landmarks.gd").new()
 	world.terrain.add_child(art)
 	art.setup(index,route)
@@ -86,6 +97,7 @@ func revive() -> void:
 	duel.reset()
 	trials.reset()
 	giant.clear()
+	echo.hide()
 	place(midpoint_x if journal.midpoint else 420.0)
 	next_enemy()
 
@@ -110,7 +122,11 @@ func near(at: Vector2) -> bool:
 func objective() -> String:
 	if journal.finished:
 		return "Capítulo concluído  •  Portão aberto"
+	if world.practice and journal.has("bells"):
+		return "Treino concluído"
 	if giant.active:
+		if giant.left==1:
+			return "Devorador dos Sinos  •  1 elo"
 		return "Devorador dos Sinos  •  %d elos"%giant.left
 	if wave==3 and journal.has("seal") and giant.required():
 		return "Leve o sino ao portão  →"
@@ -132,7 +148,12 @@ func bearing(x: float) -> String:
 
 func tick(dt: float) -> void:
 	giant.step(dt)
-	if not giant.active:
+	echo.advance(dt)
+	if world.practice:
+		world.practice.record(self,dt)
+	if giant.active:
+		peril.tremor = maxf(0,peril.tremor-dt)
+	else:
 		peril.tick(dt)
 	elapsed += dt
 	entrance = maxf(0,entrance-dt)
@@ -153,6 +174,10 @@ func tick(dt: float) -> void:
 				back = trials.bank
 			place(back)
 			duel.message("Escudo de jade" if protected_fall else "Queda  −20")
+		return
+	if world.practice:
+		if hero.position.x<exit_x-1300:
+			world.practice.start_round(self)
 		return
 	trials.advance(dt)
 	if duel.action=="dead":
@@ -221,6 +246,7 @@ func interact() -> void:
 			reward(task,2,Route.VOICES[journal.section])
 			duel.notice_time = 4
 			duel.audio.cue("toll")
+			echo.ring()
 		"chest":
 			duel.flasks = mini(4,duel.flasks+1)
 			reward(task,6,"Baú  +6  •  Cura")
@@ -257,7 +283,7 @@ func icon(index: int, at: Vector2, size: Vector2, tint := Color.WHITE) -> void:
 	draw_texture_rect_region(RELICS,Rect2(at.x-width/2,bottom-height,width,height),src,tint)
 
 func _draw() -> void:
-	if not route:
+	if not route or world.practice:
 		return
 	var glow := 0.5+0.5*sin(elapsed*2.5) if duel.fx else 0.5
 	icon(7 if wave==3 and journal.has("seal") and not giant.required() else 6,Vector2(exit_x,world.surface(exit_x)),Vector2(268,274))

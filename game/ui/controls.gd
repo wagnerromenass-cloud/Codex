@@ -3,6 +3,11 @@ extends CanvasLayer
 const ICON := preload("res://ui/insignia.gd")
 const TITLE := preload("res://ui/DejaVuSerif.ttf")
 
+const Practice := preload("res://lab/bell_practice.gd")
+const Rest := preload("res://ui/bell_menu.gd")
+var session_best := {}
+var diary
+var selector := VBoxContainer.new()
 var actions := {}
 var fingers := {}
 @onready var duel = $"../Duel"
@@ -36,7 +41,9 @@ func _ready() -> void:
 	add_child(meter)
 	meter.hide()
 	add_child(menu)
-	menu.add_theme_constant_override("separation",10)
+	add_child(selector)
+	selector.hide()
+	menu.add_theme_constant_override("separation",7)
 	for caption in ["Continuar","Limite • 60 FPS","Diagnóstico","Retomar do marco","Efeitos • ligados","Vibração • desligada","Repetir capítulo","Música • ligada"]:
 		var button := Button.new()
 		button.text = caption
@@ -46,12 +53,17 @@ func _ready() -> void:
 	menu.get_child(0).pressed.connect(toggle_pause)
 	menu.get_child(1).pressed.connect(toggle_limit)
 	menu.get_child(2).pressed.connect(toggle_meter)
+	menu.get_child(2).text = "Diagnóstico • oculto"
 	menu.get_child(3).pressed.connect(restart)
 	menu.get_child(4).pressed.connect(toggle_fx)
 	menu.get_child(5).pressed.connect(toggle_vibration)
 	menu.get_child(6).pressed.connect(replay)
 	menu.get_child(7).pressed.connect(toggle_music)
 	menu.get_child(6).visible = false
+	if get_parent().campaign:
+		setup_practice()
+	Rest.style(menu,false)
+	Rest.style(selector,true)
 	menu.hide()
 	for button in menu.get_children()+[pause_button]:
 		button.focus_mode = Control.FOCUS_NONE
@@ -68,12 +80,97 @@ func layout() -> void:
 	stick = Vector2(rect.position.x+148,rect.end.y-135)
 	leap = rect.end - Vector2(132,135)
 	pause_button.position = Vector2(rect.end.x-106,rect.position.y+26)
-	menu.position = rect.get_center()-Vector2(171,256)
+	menu.position = rect.get_center()-Vector2(198,menu.get_combined_minimum_size().y*0.5-17)
+	selector.position = rect.get_center()-Vector2(224,264)
+	if diary:
+		diary.position = rect.get_center()-diary.size*0.5
 	meter.position = rect.position+Vector2(36,192)
 	actions = {"attack":leap+Vector2(-165,0),"guard":leap+Vector2(-120,-145),"dodge":leap+Vector2(-300,-42),"heal":stick+Vector2(168,-92),"interact":leap+Vector2(20,-155)}
 	pad.queue_redraw()
 
+func setup_practice() -> void:
+	var drill := Button.new()
+	drill.custom_minimum_size = Vector2(342,57)
+	drill.add_theme_font_size_override("font_size",22)
+	drill.add_theme_color_override("font_color",ICON.GOLD)
+	menu.add_child(drill)
+	if get_parent().practice:
+		drill.text = "Voltar à campanha"
+		menu.get_child(3).text = "Repetir treino"
+		drill.pressed.connect(leave_practice)
+		return
+	diary = preload("res://ui/travel_diary.gd").new()
+	add_child(diary)
+	var book := Button.new()
+	menu.add_child(book)
+	book.text = "Diário da travessia"
+	book.add_theme_font_size_override("font_size",21)
+	book.pressed.connect(open_diary)
+	drill.text = "Treino dos sinos"
+	drill.pressed.connect(show_selector)
+	selector.add_theme_constant_override("separation",13)
+	var heading := Label.new()
+	heading.text = "TREINO DOS SINOS"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_override("font",TITLE)
+	heading.add_theme_font_size_override("font_size",26)
+	heading.add_theme_color_override("font_color",ICON.GOLD)
+	selector.add_child(heading)
+	var subtitle := Label.new()
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.text = "Fuja da sombra e ataque o elo. O treino não salva."
+	subtitle.add_theme_font_size_override("font_size",17)
+	selector.add_child(subtitle)
+	var crest := TextureRect.new()
+	crest.texture = preload("res://art/bell_omen.png")
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.custom_minimum_size = Vector2(448,133)
+	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	selector.add_child(crest)
+	var routes = preload("res://lab/route.gd")
+	for index in Practice.ENCOUNTERS+[-1]:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(448,64)
+		button.add_theme_font_size_override("font_size",21)
+		button.focus_mode = Control.FOCUS_NONE
+		if index<0:
+			button.text = "Voltar"
+			button.pressed.connect(close_selector)
+		else:
+			var links: int = preload("res://lab/bell_eater.gd").CHAINS[index]
+			button.text = "%s  •  %d elos" % [routes.PATHS[index][1],links]
+			button.pressed.connect(start_practice.bind(index))
+		selector.add_child(button)
+
+func open_diary() -> void:
+	menu.hide()
+	diary.open(get_parent().chapter.journal)
+	pad.queue_redraw()
+
+func show_selector() -> void:
+	menu.hide()
+	selector.show()
+	pad.queue_redraw()
+
+func close_selector() -> void:
+	selector.hide()
+	menu.show()
+	pad.queue_redraw()
+
+func start_practice(index: int) -> void:
+	if selector.is_visible_in_tree() and get_tree().paused:
+		Practice.new().launch(get_parent(),index)
+
+func leave_practice() -> void:
+	if get_tree().paused and get_parent().practice:
+		get_parent().practice.finish(get_parent())
+
 func _input(event: InputEvent) -> void:
+	if diary and diary.visible and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
+			diary.turn(-1 if event.keycode in [KEY_LEFT,KEY_A] else 1)
+			return
 	if event.is_action_pressed("pause"):
 		toggle_pause()
 	elif event.is_action_pressed("diagnostics"):
@@ -144,11 +241,20 @@ func clear_touches() -> void:
 	Input.action_release("jump")
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready():
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and process_mode!=Node.PROCESS_MODE_DISABLED:
+		toggle_pause()
+		return
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready() and process_mode!=Node.PROCESS_MODE_DISABLED:
 		if not get_tree().paused:
 			toggle_pause()
 
 func toggle_pause() -> void:
+	if diary and diary.visible:
+		diary.dismiss()
+		return
+	if selector.visible and selector.is_inside_tree():
+		close_selector()
+		return
 	clear_touches()
 	$"../Player".clear_input()
 	duel.calm()
@@ -158,6 +264,8 @@ func toggle_pause() -> void:
 	var chapter = get_parent().chapter
 	menu.get_child(6).visible = chapter != null and chapter.journal.finished
 	menu.get_child(6).text = "Repetir capítulo"
+	menu.reset_size()
+	menu.position.y = selector.position.y+264.0-menu.get_combined_minimum_size().y*0.5-17
 	pause_button.visible = not menu.visible
 	pad.queue_redraw()
 
@@ -203,7 +311,11 @@ func toggle_limit() -> void:
 	menu.get_child(1).text = "Limite • %d FPS" % Engine.max_fps
 
 func toggle_meter() -> void:
-	meter.visible = not meter.visible
+	set_meter(not meter.visible)
+
+func set_meter(enabled: bool) -> void:
+	meter.visible = enabled
+	menu.get_child(2).text = "Diagnóstico • "+("ativo" if enabled else "oculto")
 	reset_meter()
 
 func reset_meter() -> void:
@@ -215,7 +327,7 @@ func _physics_process(dt: float) -> void:
 		simulated += dt
 
 func _process(dt: float) -> void:
-	if not menu.visible:
+	if not get_tree().paused:
 		hint_left = maxf(0,hint_left-dt)
 		pad.queue_redraw()
 	if not meter.visible or get_tree().paused:
@@ -258,6 +370,8 @@ func draw_pad() -> void:
 	var title := "ECOS DOS COLOSSOS"
 	if chapter:
 		title = chapter.route.NAMES[chapter.route.zone].to_upper()
+		if get_parent().practice:
+			title = "TREINO   /   %02d" % (chapter.journal.section+1)
 	var panel := origin-Vector2(15,32)
 	var edge := Color("0b1019ca")
 	var clear := Color(0.06,0.08,0.12,0.05)
@@ -269,8 +383,11 @@ func draw_pad() -> void:
 		draw_quest(chapter,origin)
 	draw_combat(origin)
 	draw_boss()
-	if menu.visible:
-		pad.draw_rect(get_viewport().get_visible_rect(),Color(0.02,0.04,0.08,0.82))
+	if get_tree().paused:
+		if diary and diary.visible:
+			pad.draw_rect(pad.get_viewport_rect(),Color("060c17d1"))
+		else:
+			Rest.backdrop(pad,selector if selector.visible else menu,get_parent().practice!=null,selector.visible)
 	elif touch_mode:
 		for p in [stick,leap]:
 			if p==stick:
@@ -298,7 +415,7 @@ func draw_combat(origin: Vector2) -> void:
 		pad.draw_line(at+Vector2(2,2),at+Vector2(2+2.62*value,2),Color("ffebce96"),1)
 		var caption := ("VIDA   " if row==0 else "FÔLEGO   ")+str(int(value))
 		pad.draw_string(font,at+Vector2(6,12),caption,0,-1,12,Color.WHITE)
-	if touch_mode and not menu.visible:
+	if touch_mode and not get_tree().paused:
 		for key in actions:
 			if key=="interact" and not can_use():
 				continue
@@ -309,6 +426,8 @@ func draw_combat(origin: Vector2) -> void:
 			if key=="attack" and duel.action=="charge":
 				pad.draw_arc(center,55,-PI/2,-PI/2+TAU*minf(duel.age/duel.CHARGE,1),44,gold,5,true)
 			pad.draw_string(font,center+Vector2(-57,29),label,HORIZONTAL_ALIGNMENT_CENTER,114,13,gold)
+	if get_parent().practice and get_parent().practice.completed and duel.action!="dead":
+		return
 	var status: String = duel.notice if duel.notice_time>0 else ""
 	if duel.action=="charge":
 		status = "Carregando…"
@@ -329,11 +448,15 @@ func draw_quest(chapter, origin: Vector2) -> void:
 	var mid := Vector2(get_viewport().get_visible_rect().size.x*0.5,origin.y)
 	var totals := "Cura  %d    •    Fragmentos  %d    •    Selo  %d/1" % [
 		duel.flasks,chapter.journal.shards,int(chapter.journal.has("seal"))]
+	if get_parent().practice:
+		totals = chapter.route.title
 	pad.draw_string_outline(font,origin+Vector2(0,71),totals,0,-1,14,4,Color("09101b"))
 	pad.draw_string(font,origin+Vector2(0,71),totals,0,-1,14,gold)
 	var wings := "Asas de jade  %d/3"%chapter.trials.count
 	if duel.ward:
 		wings += "   •   Escudo ativo"
+	if get_parent().practice:
+		wings = "Cura  %d   •   Dano recebido  %d" % [duel.flasks,get_parent().practice.loss]
 	pad.draw_string_outline(font,origin+Vector2(0,92),wings,0,-1,15,4,Color("09101b"))
 	pad.draw_string(font,origin+Vector2(0,92),wings,0,-1,15,Color("89f6e3"))
 	var label: String = chapter.objective()
@@ -343,6 +466,8 @@ func draw_quest(chapter, origin: Vector2) -> void:
 		label = ("Usar" if touch_mode else "[F]")+"  •  "+chapter.prompt
 	ICON.plaque(pad,mid-Vector2(0,7),414,40)
 	pad.draw_string(TITLE,mid-Vector2(230,0),label,HORIZONTAL_ALIGNMENT_CENTER,460,19,gold)
+	if get_parent().practice and get_parent().practice.completed and not get_tree().paused:
+		Rest.result(pad,mid,get_parent().practice)
 	var warning: String = chapter.giant.warning() if chapter.giant.active else chapter.peril.hint()
 	if not warning:
 		warning = chapter.trials.hint

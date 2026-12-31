@@ -2,6 +2,7 @@ extends Camera2D
 
 @export_range(0.8, 1.5) var magnification := 1.0
 @export var lead := 112.0
+var arena_margin := 0.0
 var quake := 0.0
 var framing := Vector2.ONE
 @onready var player: CharacterBody2D = $"../Player"
@@ -18,6 +19,7 @@ func fit() -> void:
 	framing = zoom
 
 func snap() -> void:
+	arena_margin = 0
 	position = player.position - Vector2(0, 188)
 	reset_smoothing()
 
@@ -39,6 +41,18 @@ func _physics_process(dt: float) -> void:
 		if zoom.distance_to(framing) < 0.002:
 			zoom = framing
 	position.x = player.position.x + clampf(player.velocity.x / 415.0, -1, 1) * lead
+	if chapter:
+		# Reserva visual sobre o abismo. O limite físico continua na borda original.
+		var edge: float = chapter.route.floors.back().end.x
+		var half_width := get_viewport_rect().size.x*0.5 / zoom.x
+		var dragon = chapter.giant
+		var aiming: bool = dragon.active or (dragon.required() and chapter.wave==3 and chapter.journal.has("seal"))
+		var extra := half_width+120.0 if aiming else 0.0
+		arena_margin = move_toward(arena_margin,extra,dt*(1450 if aiming else 640))
+		limit_right = ceili(edge+arena_margin)
+		if dragon.active:
+			var separation: float = dragon.target.x-player.position.x
+			position.x = player.position.x+clampf(separation*0.55,-132,132)+48.0
 	# Entrada do chefe: a câmera se volta para a Sentinela enquanto o nome aparece.
 	if chapter and chapter.foe.visible and chapter.foe.phase == "intro":
 		position.x = lerpf(player.position.x,chapter.foe.position.x,minf(1,chapter.foe.age*2)*0.8)

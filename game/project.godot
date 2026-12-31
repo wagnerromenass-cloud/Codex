@@ -1,9 +1,10 @@
 config_version=5
 
 [application]
+config/quit_on_go_back=false
 config/name="Ecos dos Colossos"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="Ecos-044-Guarda"
+config/custom_user_dir_name="Ecos-044-Sinos"
 config/icon="res://lab/icon_placeholder.svg"
 config/version="0.4.4"
 run/main_scene="res://lab/chapter.tscn"
