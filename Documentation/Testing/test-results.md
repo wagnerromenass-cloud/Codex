@@ -1,5 +1,8 @@
 # Resultados da preparação local
 
+## Rei da Espada 0.4.4
+Godot 4.7.2, Linux. Cenas dirigidas em 16:9 e 20:9, renderização por software. Verificados preparo, contato, saída do herói pela esquerda e leitura da espada no portão. ci/rei.gd testa as pedras e o confronto com inimigos já vencidos e selo ativo. A variante a 60 FPS duplica os quadros de cada comando. Falta conferir fluidez, transparência do portão e controles no POCO F6. Para rever a luta use uma campanha com o Refúgio ainda em aberto.
+
 Escopo inicial em main sem commit. Versões no [inventário](../Development/environment.md).
 
 | Verificação | Resultado | Evidência |

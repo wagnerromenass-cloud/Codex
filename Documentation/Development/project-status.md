@@ -1,5 +1,8 @@
 # Ecos dos Colossos · estado persistente
 
+## Rei da Espada • 0.4.4 • Fase 4
+Base Rei 1b85cf0. No portão do Refúgio o Rei crava a espada com as duas mãos. A câmera abre para manter coroa, pés e área de esquiva em cena. Mantidos os dois elos, tempos, dano e dados do aplicativo Rei. Android versionCode 10. Fase 5 suspensa.
+
 ## Rei 0.4.4 • Fase 4
 Base Sinos a91b75d. Rei de Pedra no Refúgio inicial da campanha. Treino original preservado. Falta validação física no POCO F6. Fase 5 suspensa.
 

@@ -15,7 +15,7 @@ var width := 0.0
 var fist := 0.0
 var ink := Color.WHITE
 var fall := 0.0
-var engaged := 0.0
+var strike := preload("res://lab/king_strike.gd").new()
 var flying := false
 var release := Vector2.ZERO
 var progress := 0.0
@@ -26,11 +26,12 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	arm.z_index = 4
 	add_child(arm)
+	add_child(strike)
 	arm.draw.connect(draw_arm)
 	hide()
 
 func reset() -> void:
-	engaged = 0
+	strike.hide()
 	fall = 0
 	flying = false
 	hide()
@@ -45,6 +46,7 @@ func advance(dt: float) -> void:
 			return
 		fall += dt
 		if fall>=1.7:
+			strike.hide()
 			hide()
 			return
 	show()
@@ -53,14 +55,21 @@ func advance(dt: float) -> void:
 	var center := cam.get_screen_center_position()
 	var top := center.y-screen.y*0.5
 	progress = smoothstep(300,c.exit_x-440,c.hero.position.x)
-	engaged = move_toward(engaged,1.0 if boss.active else 0.0,dt*1.6)
-	var sink := smoothstep(0,1.7,fall)
 	modulate.a = 1.0-smoothstep(0.55,1.65,fall)
+	if boss.active or fall>0:
+		strike.pose(c,dt,fall)
+		arm.hide()
+		queue_redraw()
+		if strike.modulate.a>=1.0:
+			return
+	else:
+		strike.hide()
+		arm.show()
 	var hurt := maxf(0.0,1.0-boss.art.pose.strike_age*3)
 	var breath := sin(c.elapsed*1.73)
-	width = 274+progress*202+engaged*96
+	width = 274+progress*202
 	var x := center.x+screen.x*(0.22-0.065*progress)+sin(c.elapsed*0.81)*14
-	crown = Vector2(x+hurt*34,top+112-progress*58+breath*7+sink*496)
+	crown = Vector2(x+hurt*34,top+112-progress*58+breath*7)
 	shoulder = crown+Vector2(-0.327,0.551)*width
 	ink = Color("9ab4d3").lerp(Color("fff0de"),progress)
 	var rest := shoulder+Vector2(-0.25,0.50+breath*0.03)*width
@@ -76,22 +85,24 @@ func advance(dt: float) -> void:
 		flying = t>=0.78
 	else:
 		flying = false
-	if boss.active:
-		var lift: float = boss.art.pose.lift
-		var high := shoulder+Vector2(-width*0.46,-width*0.14)
-		var floor_hand: Vector2 = boss.target+Vector2(63,-101)
-		hand = rest.lerp(floor_hand.lerp(high,lift),engaged)
-		fist = lerpf(fist,206-52*lift,engaged)
-	elif fall>0:
-		hand = (boss.target+Vector2(63,-101)).lerp(rest,smoothstep(0.06,0.65,fall))
 	var axis := hand-shoulder
 	elbow = shoulder.lerp(hand,0.52)-axis.orthogonal().normalized()*width*0.195
 	queue_redraw()
 	arm.queue_redraw()
 
 func _draw() -> void:
-	draw_set_transform(crown,-0.24*smoothstep(0,1.5,fall),Vector2(-1,1))
-	draw_texture_rect_region(ATLAS,Rect2(-width*0.52,0,width,width*1.484),BODY,Color(ink,0.82+0.18*progress))
+	if strike.visible:
+		# Muralha no plano do Rei. O fim da arena jogável continua no portão.
+		var edge: Vector2 = c.route.floors.back().end
+		var floor_y: float = c.route.floors.back().position.y-23
+		for i in 3:
+			var x := edge.x-1020+540*i
+			draw_texture_rect_region(c.world.STONE,Rect2(x,floor_y,542,82),Rect2(42,861,1100,136),Color("687796",strike.modulate.a))
+			draw_texture_rect_region(c.world.STONE,Rect2(x,floor_y+80,542,198),Rect2(42,893,1100,98),Color("303a52",strike.modulate.a))
+		if strike.modulate.a>=1.0:
+			return
+	draw_set_transform(crown,0,Vector2(-1,1))
+	draw_texture_rect_region(ATLAS,Rect2(-width*0.52,0,width,width*1.484),BODY,Color(ink,1.0-strike.modulate.a if strike.visible else 0.82+0.18*progress))
 	draw_set_transform(Vector2.ZERO)
 
 func bone(a: Vector2,b: Vector2,region: Rect2,thick: float) -> void:
@@ -107,8 +118,6 @@ func draw_arm() -> void:
 	arm.draw_set_transform(hand)
 	arm.draw_texture_rect_region(ATLAS,Rect2(-fist/2,-fist*0.63,fist,fist*1.16),HAND,ink)
 	arm.draw_set_transform(Vector2.ZERO)
-	if c.giant.exposed():
-		arm.draw_line(hand,c.giant.target-Vector2(0,72),Color("d99b43"),10,true)
 	var hazard = c.peril
 	if hazard.kind!=hazard.ROCK:
 		return

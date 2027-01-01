@@ -36,6 +36,8 @@ func _process(_dt: float) -> void:
 	var camera := get_viewport().get_camera_2d()
 	var center := camera.get_screen_center_position()
 	var view := get_viewport_rect().size / camera.zoom
+	if climate==0:
+		sky.scale = Vector2.ONE*maxf(view.x/sky.texture.get_width(),view.y/sky.texture.get_height())*1.08
 	var excess := sky.scale*sky.texture.get_size()-view
 	var progress := clampf((center.x-view.x*0.5)/maxf(1,camera.limit_right-view.x),0,1)
 	var pan := (0.72+progress*0.28) if climate==0 else progress

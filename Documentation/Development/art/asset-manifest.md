@@ -1,5 +1,8 @@
 # Manifesto gráfico · MVP
 
+## Rei da Espada
+king_sword.png, 1254 × 1254 com transparência, gerado a partir de king.png. Pose de corpo inteiro, com juntas de quadril e ombro em king_strike.gdshader. Uma única malha mantém a silhueta contínua. A arte da travessia continua em king.png.
+
 ## Rei 0.4.4
 Arte gerada a partir da referência visual do jogador. king.png reúne corpo, braço, braçadeira e punho. king_valley.png é o cenário sem gigante fixo. Uso no Refúgio inicial da campanha.
 

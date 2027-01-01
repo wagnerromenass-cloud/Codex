@@ -38,7 +38,7 @@ func clear(won := false) -> void:
 
 func warning() -> String:
 	if age >= WARN+DOWN+REST:
-		return "Afaste-se da garra"
+		return "Afaste-se da espada" if c.king_stage() else "Afaste-se da garra"
 	if age<LOCK:
 		return "A sombra segue você"
 	if not exposed():

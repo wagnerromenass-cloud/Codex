@@ -296,7 +296,10 @@ func _draw() -> void:
 	if not route or world.practice:
 		return
 	var glow := 0.5+0.5*sin(elapsed*2.5) if duel.fx else 0.5
-	icon(7 if wave==3 and journal.has("seal") and not giant.required() else 6,Vector2(exit_x,world.surface(exit_x)),Vector2(268,274))
+	var gate := Color.WHITE
+	if king_stage() and giant.active:
+		gate.a = 0.17+0.83*smoothstep(105,285,absf(exit_x-giant.target.x))
+	icon(7 if wave==3 and journal.has("seal") and not giant.required() else 6,Vector2(exit_x,world.surface(exit_x)),Vector2(268,274),gate)
 	if journal.section>0:
 		icon(7,Vector2(60,world.surface(60)),Vector2(159,184),Color(0.75,0.84,1,0.85))
 	icon(2,Vector2(midpoint_x,world.surface(midpoint_x)),Vector2(102,145),Color.WHITE if journal.midpoint else Color(0.7,0.7,0.78))
