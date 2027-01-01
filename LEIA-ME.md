@@ -1,4 +1,13 @@
-# Ecos dos Colossos • Sinos 0.4.4
+# Ecos dos Colossos • Rei 0.4.4
+
+Prévia da Fase 4 para Android ARM64. Abra a campanha no Refúgio inicial.
+O Rei de Pedra cresce no horizonte e lança três pedras ao longo da travessia.
+Saia da faixa laranja. Ative o selo e vença os guardas. No portão, escape
+do punho e ataque o elo dourado até romper os dois elos.
+O Treino dos sinos continua com o Devorador. O aplicativo Rei usa dados
+próprios. Mantenha as versões anteriores instaladas para acessar seus saves.
+
+## Prévia anterior • Sinos
 
 Prévia de teste da Fase 4 sobre Guarda a366e4f. A instalação Sinos usa dados
 próprios. Mantenha a versão anterior instalada para acessar o progresso antigo.

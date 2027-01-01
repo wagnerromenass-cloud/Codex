@@ -1,5 +1,8 @@
 # Ecos dos Colossos · estado persistente
 
+## Rei 0.4.4 • Fase 4
+Base Sinos a91b75d. Rei de Pedra no Refúgio inicial da campanha. Treino original preservado. Falta validação física no POCO F6. Fase 5 suspensa.
+
 ## Sinos 0.4.4 • prévia local da Fase 4
 Base Guarda a366e4f. Devorador articulado nos trechos 1, 3 e 7. Treino em memória e diário de consulta na pausa. Ver LEIA-ME.md e Documentation/Testing/sinos.md. Próximo passo é validação física. Fase 5 suspensa. Sem publicação.
 

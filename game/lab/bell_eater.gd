@@ -61,7 +61,7 @@ func resolve(dt: float) -> void:
 		c.peril.cancel()
 		c.peril.schedule = []
 		if not c.world.practice:
-			duel.message("Ele ouviu o sino.")
+			duel.message("O Rei de Pedra despertou." if c.king_stage() else "Ele ouviu o sino.")
 			duel.notice_time = 1.4
 		begin()
 	if hero.position.x<c.exit_x-1330:
@@ -84,7 +84,7 @@ func resolve(dt: float) -> void:
 			left -= 1
 			art.snap_link()
 			if left==0:
-				c.reward("bells",20,"O sino caiu. A estrada está livre.")
+				c.reward("bells",20,"Rei de Pedra derrotado!" if c.king_stage() else "O sino caiu. A estrada está livre.")
 				duel.notice_time = 3
 				duel.audio.roar(2)
 				clear(true)

@@ -1,13 +1,13 @@
 extends Node2D
 
 # Só um perigo de cenário em curso. A marca trava no início e nunca persegue o salto.
-enum { RAVEN, LIGHTNING, FIRE, SURGE }
+enum { RAVEN, LIGHTNING, FIRE, SURGE, ROCK }
 const BIRD := preload("res://art/raven.png")
-const CUES := ["Corvo • desvie ou defenda","Raio • saia da marca","Cerco • saia da marca","Onda • salte"]
-const COLOR := [Color("ffbf73"),Color("9deaff"),Color("ff8544"),Color("55edee")]
-const WINDUP := [1.36,1.24,1.52,1.46]
+const CUES := ["Corvo • desvie ou defenda","Raio • saia da marca","Cerco • saia da marca","Onda • salte","Pedra • saia da marca"]
+const COLOR := [Color("ffbf73"),Color("9deaff"),Color("ff8544"),Color("55edee"),Color("ff995d")]
+const WINDUP := [1.36,1.24,1.52,1.46,1.72]
 const SCENES := [
-	[[560,RAVEN],[3280,RAVEN]],
+	[[560,ROCK],[1810,ROCK],[3500,ROCK]],
 	[[600,LIGHTNING],[1760,LIGHTNING],[3370,RAVEN]],
 	[[560,RAVEN],[1510,LIGHTNING],[2530,LIGHTNING],[3480,LIGHTNING]],
 	[[620,FIRE],[1840,FIRE],[3410,FIRE]],
@@ -60,7 +60,7 @@ func warn(mode: int, at: Vector2, side: int) -> void:
 	origin = goal-Vector2(travel*402,242)
 	struck = false
 	duel.danger = true
-	duel.audio.cue(["shriek","toll","toll","thunder"][kind])
+	duel.audio.cue(["shriek","toll","toll","thunder","thunder"][kind])
 
 func hint() -> String:
 	return CUES[kind] if kind>=0 and age<WINDUP[kind] else ""
@@ -140,7 +140,7 @@ func _draw() -> void:
 		for side in [-1,1]:
 			var v := goal+Vector2(side*reach,-6)
 			draw_line(v,v+Vector2(side*9,-18),color,3,true)
-		if kind in [LIGHTNING,FIRE]:
+		if kind in [LIGHTNING,FIRE,ROCK]:
 			draw_rect(Rect2(goal-Vector2(reach,520),Vector2(reach*2,520)),Color(color,0.05+progress*0.08))
 		if kind==SURGE:
 			draw_line(goal-Vector2(330*travel,14),goal-Vector2(0,14),Color(color,0.56),3)

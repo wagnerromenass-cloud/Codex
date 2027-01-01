@@ -11,6 +11,7 @@ var route: Route
 var journal: Journal
 var peril := preload("res://lab/peril.gd").new()
 var echo := preload("res://lab/bell_echo.gd").new()
+var king := preload("res://lab/stone_king.gd").new()
 var wave := 0
 var prompt := ""
 var task := ""
@@ -25,6 +26,7 @@ var entrance := 0.0
 func start(path: String) -> void:
 	z_index = -2
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(king)
 	add_child(echo)
 	add_child(giant)
 	giant.z_index = 1
@@ -96,6 +98,7 @@ func place(x: float) -> void:
 func revive() -> void:
 	duel.reset()
 	trials.reset()
+	king.reset()
 	giant.clear()
 	echo.hide()
 	place(midpoint_x if journal.midpoint else 420.0)
@@ -119,12 +122,17 @@ func next_enemy() -> void:
 func near(at: Vector2) -> bool:
 	return absf(at.x-hero.position.x)<98 and absf(at.y-hero.position.y)<55
 
+func king_stage() -> bool:
+	return journal.section==0 and not world.practice
+
 func objective() -> String:
 	if journal.finished:
 		return "Capítulo concluído  •  Portão aberto"
 	if world.practice and journal.has("bells"):
 		return "Treino concluído"
 	if giant.active:
+		if king_stage():
+			return "Rei de Pedra  •  %d/2" % giant.left
 		if giant.left==1:
 			return "Devorador dos Sinos  •  1 elo"
 		return "Devorador dos Sinos  •  %d elos"%giant.left
@@ -155,6 +163,7 @@ func tick(dt: float) -> void:
 		peril.tremor = maxf(0,peril.tremor-dt)
 	else:
 		peril.tick(dt)
+	king.advance(dt)
 	elapsed += dt
 	entrance = maxf(0,entrance-dt)
 	trap_delay = maxf(0,trap_delay-dt)
@@ -246,7 +255,8 @@ func interact() -> void:
 			reward(task,2,Route.VOICES[journal.section])
 			duel.notice_time = 4
 			duel.audio.cue("toll")
-			echo.ring()
+			if not king_stage():
+				echo.ring()
 		"chest":
 			duel.flasks = mini(4,duel.flasks+1)
 			reward(task,6,"Baú  +6  •  Cura")

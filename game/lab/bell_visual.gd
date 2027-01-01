@@ -92,6 +92,8 @@ func advance(dt: float) -> void:
 		lit = true
 		bridge.queue_redraw()
 	boss.c.hero.modulate = hero_color.lerp(hero_color*Color(1.36,1.26,1.18),fade)
+	distant.visible = not boss.c.king_stage()
+	bridge.visible = distant.visible
 	pose.solve(boss,dt,clock,departure/FADE)
 	show()
 	bridge.modulate.a = fade
@@ -162,6 +164,8 @@ func chime(top: Vector2,angle: float,size: float) -> void:
 	piece(TRAIL,BELL,end,Vector2(size,size*1.22),Vector2(0.5,0.09),angle*1.1,ink)
 
 func _draw() -> void:
+	if boss.c.king_stage():
+		return
 	var p := pose
 	var back := Color(stone,0.93)
 	var far := p.far_palm

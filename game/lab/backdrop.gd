@@ -43,7 +43,7 @@ func _process(_dt: float) -> void:
 	arcades.position.x = (center.x-640)*0.22
 
 func set_area(zone: int, index: int) -> void:
-	sky.texture = VALLEY
+	sky.texture = preload("res://art/king_valley.png") if index==0 else VALLEY
 	climate = zone
 	if zone in [1,2,4]:
 		var view := AtlasTexture.new()

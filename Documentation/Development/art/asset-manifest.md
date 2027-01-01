@@ -1,5 +1,8 @@
 # Manifesto gráfico · MVP
 
+## Rei 0.4.4
+Arte gerada a partir da referência visual do jogador. king.png reúne corpo, braço, braçadeira e punho. king_valley.png é o cenário sem gigante fixo. Uso no Refúgio inicial da campanha.
+
 Propostas de produção. Caminhos relativos à futura pasta res://art/. Dimensões em pixels por quadro ou peça. Origem em coordenadas normalizadas a partir do canto superior esquerdo. Para conjuntos entre chaves, expandir um arquivo por nome. Quadros por clipe na ordem indicada. P0 indica leitura ou interação essencial, P1 indica acabamento previsto no MVP. Licença pendente impede distribuição.
 
 | ID | Caminho planejado | Descrição visual | Dimensões | Alfa | Animação | Quadros | Origem | Licença | Prioridade | Estado |
