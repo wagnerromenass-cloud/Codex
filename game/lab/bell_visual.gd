@@ -70,7 +70,7 @@ func withdraw() -> void:
 	departure = 0.001
 
 func snap_link() -> void:
-	broken = boss.target+Pose.LINK_OFFSET
+	broken = boss.fight.mark() if boss.c.king_stage() else boss.target+Pose.LINK_OFFSET
 	pose.strike_age = 0
 
 func advance(dt: float) -> void:
@@ -212,13 +212,23 @@ func draw_cues() -> void:
 		var feet: Vector2 = boss.c.hero.position
 		cues.draw_texture_rect(light,Rect2(feet-Vector2(96,146),Vector2(192,173)),false,Color(1,1,1,0.58))
 	var time: float = boss.age - boss.WARN - boss.DOWN
+	var king: bool = boss.c.king_stage()
+	var radius := 137.0
+	if king and boss.active:
+		boss.fight.effects(cues)
+		time = boss.fight.time()
+		radius = boss.fight.RADIUS
+		if boss.fight.stage==2 and time< -1.25:
+			time += 1.25
 	if boss.active and time<0:
 		var fill := clampf(boss.age/(boss.WARN+boss.DOWN),0,1)
+		if king:
+			fill = clampf(1.0+time/1.25,0,1)
 		var locked: bool = boss.age>=boss.LOCK
 		var edge_ink := Color("ffbf7c") if locked else Color("fff1cf")
-		cues.draw_rect(Rect2(point-Vector2(137,201),Vector2(274,201)),Color(0.98,0.13,0.06,0.10+fill*0.11))
+		cues.draw_rect(Rect2(point-Vector2(radius,201),Vector2(2*radius,201)),Color(0.98,0.13,0.06,0.10+fill*0.11))
 		for d in [-1,1]:
-			var edge := point+Vector2(d*137,0)
+			var edge := point+Vector2(d*radius,0)
 			cues.draw_line(edge,edge-Vector2(0,64),edge_ink,3)
 			if locked:
 				var cap := edge-Vector2(0,64)
@@ -226,15 +236,15 @@ func draw_cues() -> void:
 			cues.draw_line(edge,point,Color("d34827"),8)
 			cues.draw_line(edge,edge.lerp(point,fill),Color("ffdda0"),4)
 	if boss.exposed():
-		var link := pose.link
+		var link: Vector2 = boss.fight.mark() if king else pose.link
 		cues.draw_circle(link,49,Color("150f17b6"))
-		var remaining: float = clampf(1.0-time/boss.REST,0,1)
+		var remaining: float = boss.fight.remaining() if king else clampf(1.0-time/boss.REST,0,1)
 		cues.draw_arc(link,48,0,TAU,40,Color("604832"),3,true)
 		cues.draw_arc(link,48,-PI/2,remaining*TAU-PI/2,40,Color("ffda79"),4,true)
 		cues.draw_set_transform(link,0.67)
 		cues.draw_texture_rect_region(TRAIL,Rect2(-24,-46,48,92),RING,Color(1.23,1.15,1))
 		cues.draw_set_transform(Vector2.ZERO)
-		if detailed and time<0.45:
+		if not king and detailed and time<0.45:
 			for i in 18:
 				var at := pose.palm+Vector2((i-9)*59*time,-(162+i%5*56)*time+790*time*time)
 				if at.y<point.y:

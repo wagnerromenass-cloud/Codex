@@ -15,11 +15,13 @@ vec2 pivot(vec2 p, vec2 joint, float angle) {
 }
 void vertex(){
 	vec2 p = UV;
-	float blade = 1.0-smoothstep(0.61,0.67,p.x+p.y*0.50);
+	float blade = 1.0-smoothstep(0.612,0.646,p.x+p.y*0.50);
 	float arms = (1.0-smoothstep(0.52,0.78,p.x))*(1.0-smoothstep(0.54,0.65,p.y+p.x*0.40));
 	float grip = max(blade,arms);
 	float chest = max(grip,1.0-smoothstep(0.35,0.77,p.y));
-	vec2 q = pivot(p,vec2(0.68,0.225),reach*grip);
+	float handle = (1.0-smoothstep(0.405,0.62,p.x))*(1.0-smoothstep(0.39,0.44,p.y));
+	vec2 q = pivot(p,vec2(0.289,0.44),0.195*handle);
+	q = pivot(q,vec2(0.68,0.225),reach*grip);
 	q = pivot(q,vec2(0.68,0.54),lean*chest);
 	q -= support*grip;
 	q.x += breeze*smoothstep(0.77,1.0,p.x)*sin(3.14*p.y);

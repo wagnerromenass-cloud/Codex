@@ -1,5 +1,8 @@
 # Manifesto gráfico · MVP
 
+## Rei da Coroa
+A malha de king_sword.png usa a guarda como pivô para alinhar punho e lâmina. A pose ocupa 685 unidades. Os degraus usam a pedra de ruins.png, com a borda dourada indicando a superfície. Os pontos vulneráveis reutilizam o elo em bell_trail.png. Sem novas texturas.
+
 ## Rei da Espada
 king_sword.png, 1254 × 1254 com transparência, gerado a partir de king.png. Pose de corpo inteiro, com juntas de quadril e ombro em king_strike.gdshader. Uma única malha mantém a silhueta contínua. A arte da travessia continua em king.png.
 

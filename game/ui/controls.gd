@@ -106,11 +106,11 @@ func setup_practice() -> void:
 	book.text = "Diário da travessia"
 	book.add_theme_font_size_override("font_size",21)
 	book.pressed.connect(open_diary)
-	drill.text = "Treino dos sinos"
+	drill.text = "Treino de chefes"
 	drill.pressed.connect(show_selector)
 	selector.add_theme_constant_override("separation",13)
 	var heading := Label.new()
-	heading.text = "TREINO DOS SINOS"
+	heading.text = "TREINO DE CHEFES"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_override("font",TITLE)
 	heading.add_theme_font_size_override("font_size",26)
@@ -118,14 +118,14 @@ func setup_practice() -> void:
 	selector.add_child(heading)
 	var subtitle := Label.new()
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.text = "Fuja da sombra e ataque o elo. O treino não salva."
+	subtitle.text = "Ataque o alvo dourado. O treino não salva."
 	subtitle.add_theme_font_size_override("font_size",17)
 	selector.add_child(subtitle)
 	var crest := TextureRect.new()
 	crest.texture = preload("res://art/bell_omen.png")
 	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crest.custom_minimum_size = Vector2(448,133)
+	crest.custom_minimum_size = Vector2(448,67)
 	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	selector.add_child(crest)
 	var routes = preload("res://lab/route.gd")
@@ -137,6 +137,9 @@ func setup_practice() -> void:
 		if index<0:
 			button.text = "Voltar"
 			button.pressed.connect(close_selector)
+		elif index==Practice.KING:
+			button.text = "Rei de Pedra  •  4 pontos fracos"
+			button.pressed.connect(start_practice.bind(index))
 		else:
 			var links: int = preload("res://lab/bell_eater.gd").CHAINS[index]
 			button.text = "%s  •  %d elos" % [routes.PATHS[index][1],links]

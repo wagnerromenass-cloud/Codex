@@ -1,20 +1,24 @@
-# Ecos dos Colossos • Rei 0.4.4
+# Ecos dos Colossos • Rei da Coroa • 0.4.4
 
-Prévia da Fase 4 para Android ARM64. Abra a campanha no Refúgio inicial.
-O Rei de Pedra cresce no horizonte e lança três pedras ao longo da travessia.
-Saia da faixa laranja. Ative o selo e vença os guardas. No portão, escape
-do golpe da espada e ataque o elo dourado até romper os dois elos.
-O Treino dos sinos continua com o Devorador. O aplicativo Rei usa dados
-próprios. Mantenha as versões anteriores instaladas para acessar seus saves.
+Prévia da Fase 4, Android ARM64, versão interna 11. Atualiza o aplicativo
+Ecos Rei. Para lutar sem reiniciar a campanha, abra a pausa, escolha
+**Treino de chefes** e toque em **Rei de Pedra**. O treino mantém os resultados
+em memória. Ao sair, a campanha volta ao ponto em que foi suspensa.
 
-## Prévia anterior • Sinos
+No Refúgio inicial, o Rei lança três pedras durante a travessia. Ative o selo,
+vença os guardas e avance até o portão. O círculo dourado indica quanto
+tempo resta para atacar. Cada abertura aceita um único acerto.
 
-Prévia de teste da Fase 4 sobre Guarda a366e4f. A instalação Sinos usa dados
-próprios. Mantenha a versão anterior instalada para acessar o progresso antigo.
-Não há importação automática. Não é necessário remover outro aplicativo.
+1. Saia da marca da espada e acerte o tornozelo.
+2. Salte a onda que vem da direita. Ataque a lâmina depois da estocada.
+3. Durante o golpe duplo, suba pelos três degraus da esquerda para a direita.
+   Golpeie a mão quando o alvo aparecer.
+4. Saia da faixa azul, retorne ao degrau mais alto e salte em direção à cabeça.
+   Toque em ataque no ar. Uma abertura perdida repete a sequência.
 
-## Testar o encontro
-Abra a pausa e escolha Treino dos sinos. No computador, Esc abre a pausa.
+## Treinos do Devorador
+
+Abra a pausa e escolha Treino de chefes. No computador, Esc abre a pausa.
 Escolha O Despertar das Ruínas, Arcos suspensos ou Galeria submersa.
 A sombra acompanha você no início. Quando a marca travar, saia da faixa,
 espere o impacto, volte até o elo e ataque antes de o círculo esvaziar.

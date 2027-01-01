@@ -1,5 +1,10 @@
 # Resultados da preparação local
 
+## Rei da Coroa • prévia Android, compilação 11 de Ecos Rei 0.4.4
+Godot 4.7.2 no Linux. O teste ci/coroa.gd parte do portão, com os guardas vencidos e selo ativo. Usa entradas de movimento, pulo e ataque até a vitória. Faz uma segunda tentativa na primeira abertura para verificar o limite de dano. O teste ci/coroa_erros.gd mede a perda da abertura, danos dos padrões isolados e reinício. O teste de capítulo usa reposicionamento e verifica progressão. A sessão pelo menu de treino a 60 FPS simulados venceu e retornou à campanha com as mesmas marcas.
+
+A captura usa entradas programadas e renderização por software a 30 FPS fixos. Depois da gravação foi ajustado o preenchimento da linha de aviso da espada. No POCO F6, verificar a leitura da faixa azul, precisão do salto com ataque e acessibilidade do degrau superior. Comparar efeitos completos e reduzidos com diagnóstico ativo. Não houve teste físico.
+
 ## Rei da Espada 0.4.4
 Godot 4.7.2, Linux. Cenas dirigidas em 16:9 e 20:9, renderização por software. Verificados preparo, contato, saída do herói pela esquerda e leitura da espada no portão. ci/rei.gd testa as pedras e o confronto com inimigos já vencidos e selo ativo. A variante a 60 FPS duplica os quadros de cada comando. Falta conferir fluidez, transparência do portão e controles no POCO F6. Para rever a luta use uma campanha com o Refúgio ainda em aberto.
 

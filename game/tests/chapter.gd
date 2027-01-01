@@ -294,15 +294,24 @@ func run() -> void:
 		await steps(91)
 		check(duel.stats.hp==100 and hero.position.x==chapter.midpoint_x and chapter.wave==3,"revive")
 		if chapter.giant.required():
-			chapter.place(chapter.exit_x)
+			chapter.place(chapter.exit_x-540 if i==0 else chapter.exit_x)
 			await steps(50)
 			check(chapter.task=="" and chapter.giant.active and duel.stats.hp==100,"locked with warning")
 			await steps(54)
 			check(duel.stats.hp==58,"crush once")
 			var hits: int = chapter.giant.left
 			for strike in hits:
-				await until(func(): return chapter.giant.contact and duel.action=="free",300)
-				hero.respawn(chapter.giant.target-Vector2(89,2))
+				if chapter.king_stage():
+					if strike>0:
+						hero.respawn(chapter.giant.target+Vector2(570,-2))
+					if strike==3:
+						await until(func(): return chapter.giant.fight.stage==3 and chapter.giant.age>0.5,160)
+						hero.respawn(chapter.giant.target+Vector2(305,-2))
+					check(await until(func(): return chapter.giant.exposed() and duel.action=="free",440),"janela do Rei")
+					hero.respawn(chapter.giant.fight.mark()-Vector2(77,-52))
+				else:
+					await until(func(): return chapter.giant.contact and duel.action=="free",300)
+					hero.respawn(chapter.giant.target-Vector2(89,2))
 				await steps(4)
 				await tap("attack")
 				await steps(16)

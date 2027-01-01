@@ -3,7 +3,7 @@ extends MeshInstance2D
 const SWORD := preload("res://art/king_sword.png")
 const TIP := Vector2(0.023,0.989)
 var anchor := Vector2.ZERO
-const SPAN := 625.0
+const SPAN := 685.0
 
 func _ready() -> void:
 	texture = SWORD
@@ -20,20 +20,16 @@ func _ready() -> void:
 
 func pose(c, dt: float, fall: float) -> void:
 	var boss = c.giant
-	var t: float = boss.age-boss.WARN-boss.DOWN
+	var t: float = boss.fight.time()
+	if boss.fight.stage==2 and t< -0.65:
+		t += 1.25
 	var clock: float = c.elapsed
 	if not visible:
 		anchor = boss.target
 		show()
 	if boss.active:
-		# Trava a base antes da descida. O alvo não é recalculado pela câmera.
-		if boss.age<boss.WARN:
-			anchor = anchor.lerp(boss.target,minf(1.0,dt*12))
-		else:
-			anchor = boss.target
-		var up: float = boss.art.pose.lift
-		var wind := smoothstep(0.0,0.97,boss.age)
-		var strength := up*(0.58+0.42*wind) if t<0 else up*0.58
+		anchor = boss.target
+		var strength: float = boss.fight.lift()
 		var recoil := sin(PI*clampf(t/0.27,0,1))*0.038
 		var breath := sin(clock*2.4)*0.009
 		var hurt := maxf(0.0,1.0-boss.art.pose.strike_age*3.7)

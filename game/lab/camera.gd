@@ -29,7 +29,7 @@ func _physics_process(dt: float) -> void:
 		var close: bool = chapter.foe.visible and chapter.foe.stats.hp>0 and chapter.foe.position.distance_to(player.position)<315
 		var target := 1.0
 		if chapter.king_stage() and chapter.king.strike.visible:
-			target = 0.87
+			target = 0.83
 		if chapter.duel.fx and chapter.journal.section==9 and chapter.wave==2:
 			target = 1.09 if close else 1.0
 		zoom = zoom.lerp(Vector2.ONE*magnification*target,1-exp(-dt*2.2))
@@ -56,13 +56,14 @@ func _physics_process(dt: float) -> void:
 			var separation: float = dragon.target.x-player.position.x
 			position.x = player.position.x+clampf(separation*0.55,-132,132)+48.0
 			if chapter.king_stage():
-				position.x += 69.0
+				position.x = lerpf(player.position.x,dragon.target.x+145,0.72)
 	# Entrada do chefe: a câmera se volta para a Sentinela enquanto o nome aparece.
 	if chapter and chapter.foe.visible and chapter.foe.phase == "intro":
 		position.x = lerpf(player.position.x,chapter.foe.position.x,minf(1,chapter.foe.age*2)*0.8)
-	position.y = lerpf(position.y, minf(player.position.y, 620) - 188, 1 - exp(-5 * dt))
+	var focus_y := minf(player.position.y,620)-188
 	if chapter and chapter.king_stage() and chapter.king.strike.visible:
-		position.y = lerpf(position.y,chapter.king.strike.anchor.y-312,1-exp(-dt*12))
+		focus_y = chapter.king.strike.anchor.y-321
+	position.y = lerpf(position.y,focus_y,1-exp(-dt*5))
 	offset = Vector2.ZERO
 	if chapter and duel.fx and chapter.peril.tremor>0:
 		offset.y = sin(122*chapter.peril.tremor)*chapter.peril.tremor*19

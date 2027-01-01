@@ -1,6 +1,7 @@
 extends Node2D
 
 # O Devorador segue o som. O ponto de impacto trava antes da descida.
+var fight := preload("res://lab/king_duel.gd").new()
 var art := preload("res://lab/bell_visual.gd").new()
 const CHAINS := {0:2,2:3,6:4}
 const WARN := 1.16
@@ -16,9 +17,13 @@ var link := preload("res://combat/hurtbox.gd").new()
 @onready var c = get_parent()
 
 func _ready() -> void:
+	fight.boss = self
+	add_child(fight)
 	add_child(art)
 
 func exposed() -> bool:
+	if c.king_stage():
+		return fight.exposed()
 	var t := age-WARN-DOWN
 	return active and t>=0 and t<REST
 
@@ -33,12 +38,15 @@ func clear(won := false) -> void:
 		art.reset()
 	contact = false
 	age = 0.0
-	left = CHAINS.get(c.journal.section,0)
+	fight.reset()
+	left = fight.MARKS.size() if c.king_stage() else CHAINS.get(c.journal.section,0)
 	link.bounds = Rect2(-65,-114,130,111)
 
 func warning() -> String:
+	if c.king_stage():
+		return fight.hint()
 	if age >= WARN+DOWN+REST:
-		return "Afaste-se da espada" if c.king_stage() else "Afaste-se da garra"
+		return "Afaste-se da garra"
 	if age<LOCK:
 		return "A sombra segue você"
 	if not exposed():
@@ -68,6 +76,9 @@ func resolve(dt: float) -> void:
 		clear()
 		return
 	age += dt
+	if c.king_stage():
+		fight.tick(dt)
+		return
 	if age<LOCK:
 		target.x = hero.position.x
 	var t := age-WARN-DOWN
@@ -84,7 +95,7 @@ func resolve(dt: float) -> void:
 			left -= 1
 			art.snap_link()
 			if left==0:
-				c.reward("bells",20,"Rei de Pedra derrotado!" if c.king_stage() else "O sino caiu. A estrada está livre.")
+				c.reward("bells",20,"O sino caiu. A estrada está livre.")
 				duel.notice_time = 3
 				duel.audio.roar(2)
 				clear(true)
@@ -96,4 +107,6 @@ func begin() -> void:
 	age = 0
 	contact = false
 	target = Vector2(c.hero.position.x,c.world.surface(c.exit_x))
+	if c.king_stage():
+		fight.begin()
 	c.duel.audio.roar(1)

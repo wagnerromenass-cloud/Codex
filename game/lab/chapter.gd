@@ -123,7 +123,7 @@ func near(at: Vector2) -> bool:
 	return absf(at.x-hero.position.x)<98 and absf(at.y-hero.position.y)<55
 
 func king_stage() -> bool:
-	return journal.section==0 and not world.practice
+	return journal.section==0 and (not world.practice or world.practice.section==world.practice.KING)
 
 func objective() -> String:
 	if journal.finished:
@@ -132,7 +132,7 @@ func objective() -> String:
 		return "Treino concluído"
 	if giant.active:
 		if king_stage():
-			return "Rei de Pedra  •  %d/2" % giant.left
+			return "Rei de Pedra  •  %d/4" % giant.left
 		if giant.left==1:
 			return "Devorador dos Sinos  •  1 elo"
 		return "Devorador dos Sinos  •  %d elos"%giant.left

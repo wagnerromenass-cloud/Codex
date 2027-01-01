@@ -1,5 +1,8 @@
 # Ecos dos Colossos · estado persistente
 
+## Rei da Coroa • Fase 4 • 0.4.4 (11)
+Base Rei da Espada 745e757. No Refúgio, quatro pontos fracos em sequência substituem os dois acertos na mesma abertura. Três plataformas temporárias ligam o piso à mão e ao salto final. Treino de chefes dá acesso independente ao Rei, além dos três treinos do Devorador. Salvo da campanha sem alteração de esquema. Fase 5 suspensa. Falta validar a dificuldade e o desempenho no POCO F6.
+
 ## Rei da Espada • 0.4.4 • Fase 4
 Base Rei 1b85cf0. No portão do Refúgio o Rei crava a espada com as duas mãos. A câmera abre para manter coroa, pés e área de esquiva em cena. Mantidos os dois elos, tempos, dano e dados do aplicativo Rei. Android versionCode 10. Fase 5 suspensa.
 

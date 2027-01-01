@@ -14,7 +14,10 @@ for script in combat/*.gd lab/*.gd player/*.gd ui/*.gd tests/*.gd; do
     run_godot "check-$(basename "$script")" --check-only --script "$script"
 done
 run_godot startup --quit-after 60
+run_godot rocks --fixed-fps 30 --script ../ci/rei.gd
+run_godot punishment --fixed-fps 60 --script ../ci/coroa_erros.gd
 for fps in 30 60; do
+    run_godot "coroa-$fps" --fixed-fps "$fps" --script ../ci/coroa.gd
     run_godot "ui-$fps" --fixed-fps "$fps" --script tests/bell_ui.gd --quit-after 500
     grep -E "^UI [1-9][0-9]* FAILURES 0" "../build/ui-$fps.log"
     run_godot "bells-$fps" --fixed-fps "$fps" --script tests/bells.gd --quit-after 10000
