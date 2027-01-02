@@ -125,18 +125,21 @@ func setup_practice() -> void:
 	crest.texture = preload("res://art/bell_omen.png")
 	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crest.custom_minimum_size = Vector2(448,67)
+	crest.custom_minimum_size = Vector2(448,47)
 	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	selector.add_child(crest)
 	var routes = preload("res://lab/route.gd")
 	for index in Practice.ENCOUNTERS+[-1]:
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(448,64)
+		button.custom_minimum_size = Vector2(448,55)
 		button.add_theme_font_size_override("font_size",21)
 		button.focus_mode = Control.FOCUS_NONE
 		if index<0:
 			button.text = "Voltar"
 			button.pressed.connect(close_selector)
+		elif index==Practice.CLIMB:
+			button.text = "A espada vira ponte"
+			button.pressed.connect(start_practice.bind(index))
 		elif index==Practice.KING:
 			button.text = "Rei de Pedra  •  4 pontos fracos"
 			button.pressed.connect(start_practice.bind(index))
@@ -424,6 +427,9 @@ func draw_combat(origin: Vector2) -> void:
 				continue
 			var center: Vector2 = actions[key]
 			var label: String = {"attack":"ATAQUE","guard":"DEFESA","dodge":"ESQUIVA","heal":"CURA  %d"%duel.flasks,"interact":"USAR"}[key]
+			if duel.hero.climb:
+				if key=="guard": label = "AGARRAR"
+				if key=="dodge" and duel.hero.climb.grip>=0: label = "SOLTAR"
 			ICON.ring(pad,center,52,Input.is_action_pressed(key))
 			ICON.glyph(pad,center-Vector2(0,9),key)
 			if key=="attack" and duel.action=="charge":
@@ -472,7 +478,9 @@ func draw_quest(chapter, origin: Vector2) -> void:
 	if get_parent().practice and get_parent().practice.completed and not get_tree().paused:
 		Rest.result(pad,mid,get_parent().practice)
 	var warning: String = chapter.giant.warning() if chapter.giant.active else chapter.peril.hint()
-	if not warning:
+	if chapter.climb:
+		warning = chapter.climb.hint()
+	elif not warning:
 		warning = chapter.trials.hint
 	if warning:
 		ICON.plaque(pad,mid+Vector2(0,48),356,35)

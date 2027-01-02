@@ -1,5 +1,8 @@
 # Ecos dos Colossos · estado persistente
 
+## Treino A espada vira ponte • 0.4.4 (12) • Fase 4
+Base cf934fa. Ensaio separado em Pausa → Treino de chefes. A ponta cravada dá acesso à primeira pega. O percurso segue pela mão móvel até o fecho do ombro. A campanha, o treino Rei da Coroa, os três treinos do Devorador e o formato dos saves são mantidos. Fase 5 suspensa. Pendente teste físico.
+
 ## Rei da Coroa • Fase 4 • 0.4.4 (11)
 Base Rei da Espada 745e757. No Refúgio, quatro pontos fracos em sequência substituem os dois acertos na mesma abertura. Três plataformas temporárias ligam o piso à mão e ao salto final. Treino de chefes dá acesso independente ao Rei, além dos três treinos do Devorador. Salvo da campanha sem alteração de esquema. Fase 5 suspensa. Falta validar a dificuldade e o desempenho no POCO F6.
 

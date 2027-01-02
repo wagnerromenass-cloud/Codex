@@ -4,6 +4,7 @@ const WALK := 225.0
 const RUN := 415.0
 const COYOTE := 0.10
 const BUFFER := 0.14
+var climb
 var grace := 0.0
 var queued := 0.0
 var facing := 1
@@ -35,6 +36,8 @@ func _physics_process(dt: float) -> void:
 		duel.freeze -= dt
 		if not (Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("dodge")):
 			return
+	if climb and climb.control(dt):
+		return
 	var axis := Input.get_axis("move_left", "move_right")
 	var running: bool = duel.step(dt,axis,Input.is_action_pressed("run"))
 	if duel.action != "free":
@@ -61,6 +64,8 @@ func _physics_process(dt: float) -> void:
 		velocity.y = -730
 		grace = 0
 		queued = 0
+	if climb and climb.near_handle() and position.x>=climb.position.x+610 and velocity.x>0 and is_on_floor():
+		velocity.x = 0
 	var airborne := not is_on_floor()
 	move_and_slide()
 	if not is_on_floor():

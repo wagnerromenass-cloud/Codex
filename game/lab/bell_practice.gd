@@ -2,7 +2,8 @@ extends RefCounted
 
 # O mundo da campanha fica congelado, com seus nós e diário intactos.
 const KING := 10
-const ENCOUNTERS := [0,2,6,KING]
+const CLIMB := 11
+const ENCOUNTERS := [0,2,6,KING,CLIMB]
 var source
 var section := 0
 var duration := 0.0
@@ -52,12 +53,16 @@ func start_round(chapter) -> void:
 	previous_hp = 100
 	chapter.journal.found.clear()
 	chapter.journal.shards = 0
-	chapter.journal.section = 0 if section==KING else section
+	chapter.journal.section = 0 if section in [KING,CLIMB] else section
 	for mark in ["seal","enemy0","enemy1","enemy2"]:
 		chapter.journal.mark(mark)
 	chapter.enter(chapter.journal.section,true)
 	chapter.entrance = 0
-	chapter.place(chapter.exit_x-538)
+	if section==CLIMB:
+		chapter.climb.reset()
+		chapter.place(chapter.exit_x-1170)
+	else:
+		chapter.place(chapter.exit_x-538)
 	chapter.world.get_node("HUD").hint_left = 0
 
 func finish(room) -> void:

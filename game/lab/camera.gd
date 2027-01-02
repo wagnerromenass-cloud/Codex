@@ -30,6 +30,8 @@ func _physics_process(dt: float) -> void:
 		var target := 1.0
 		if chapter.king_stage() and chapter.king.strike.visible:
 			target = 0.83
+		if chapter.climb:
+			target = lerpf(0.77,1.08,smoothstep(0,470,560-player.position.y))
 		if chapter.duel.fx and chapter.journal.section==9 and chapter.wave==2:
 			target = 1.09 if close else 1.0
 		zoom = zoom.lerp(Vector2.ONE*magnification*target,1-exp(-dt*2.2))
@@ -63,6 +65,12 @@ func _physics_process(dt: float) -> void:
 	var focus_y := minf(player.position.y,620)-188
 	if chapter and chapter.king_stage() and chapter.king.strike.visible:
 		focus_y = chapter.king.strike.anchor.y-321
+	if chapter and chapter.climb:
+		limit_right = ceili(chapter.exit_x+1250)
+		var foot: Vector2 = chapter.climb.position
+		var wide_x := clampf(foot.x+415,player.position.x-240,player.position.x+540)
+		position.x = lerpf(player.position.x+140,wide_x,1-smoothstep(0,440,foot.y-player.position.y))
+		focus_y = minf(foot.y-393,player.position.y-137)
 	position.y = lerpf(position.y,focus_y,1-exp(-dt*5))
 	offset = Vector2.ZERO
 	if chapter and duel.fx and chapter.peril.tremor>0:

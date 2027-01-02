@@ -1,4 +1,22 @@
-# Ecos dos Colossos • Rei da Coroa • 0.4.4
+# Ecos dos Colossos • A espada vira ponte • 0.4.4
+
+Prévia de treinamento para Android ARM64, compilação 12 do aplicativo Ecos Rei.
+A campanha permanece na versão Rei da Coroa. A pausa dá acesso ao ensaio.
+
+1. Escolha **Treino de chefes → A espada vira ponte**.
+2. Espere a espada tocar o piso fora da área vermelha. Quando o aviso mudar,
+   arraste o direcional até a borda direita e corra pela ponta da lâmina.
+3. Ao chegar à cruzeta, toque uma vez em **Agarrar** (K no PC).
+4. Mantenha a direção à direita para passar à mão, subir com ela e alcançar
+   o braço. Quando o fecho do ombro acender, toque em **Ataque** (J).
+5. Para abandonar a pega, use Soltar ou Salto. Se cair, volte à esquerda
+   da marca. O Rei repete a estocada. A pausa permite reiniciar ou voltar.
+
+O treino usa um diário em memória e não distribui itens à campanha.
+No PC, use A/D, Shift para correr, espaço para salto e L para soltar.
+Para testar com Godot 4.7.2 importe game/project.godot.
+
+## Campanha e treino anteriores
 
 Prévia da Fase 4, Android ARM64, versão interna 11. Atualiza o aplicativo
 Ecos Rei. Para lutar sem reiniciar a campanha, abra a pausa, escolha

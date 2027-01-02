@@ -1,5 +1,8 @@
 # Decisões técnicas
 
+## Ensaio isolado da lâmina • compilação 12
+A luta original continua disponível. A pista experimental só é instanciada no treino 11. A superfície unidirecional coincide com a lâmina em repouso e desliga ao erguer. Só uma pega explícita transporta o herói. A posição da mão e os marcadores seguem os pivôs de ombro e tronco do shader. A transferência substitui temporariamente a locomoção normal. A pista é livre de obstáculos no volume de suspensão. Antes de levar o sistema à campanha, validar varredura contra paredes e volumes móveis. Reversão possível removendo o treino adicional sem migração de dados.
+
 ## 001 · Base tecnológica — aceita
 
 O usuário definiu Godot 4 e GDScript para Android prioritário e PC. A versão exata permanece aberta até existir um projeto ou definição explícita. Isso evita vincular o desenvolvimento à imagem temporária da nuvem. Fixar editor e templates correspondentes antes de exportar.

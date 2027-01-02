@@ -56,7 +56,10 @@ func visit(idx: int) -> void:
 		return
 	var ui = arena.get_node("HUD")
 	var c = arena.chapter
-	test(c.giant.active and c.journal.section==[0,2,6,0][idx],"arena correta")
+	if idx==4:
+		test(c.climb!=null and not c.giant.active,"treino de escalada")
+	else:
+		test(c.giant.active and c.journal.section==[0,2,6,0][idx],"arena correta")
 	test(c.king_stage()==(idx==3),"separação dos chefes")
 	test(not Input.is_action_pressed("attack"),"entrada sem golpe residual")
 	await pause_touch(ui)
@@ -78,7 +81,7 @@ func run():
 	hud = campaign.get_node("HUD")
 	hud.touch_mode = true
 	await frames(6)
-	for i in 4:
+	for i in 5:
 		await visit(i)
 		if failures>0:
 			break

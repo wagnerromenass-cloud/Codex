@@ -6,6 +6,7 @@ const RELICS := preload("res://art/relics.png")
 var midpoint_x: float
 var exit_x: float
 var trials
+var climb
 var giant := preload("res://lab/bell_eater.gd").new()
 var route: Route
 var journal: Journal
@@ -34,6 +35,9 @@ func start(path: String) -> void:
 	peril.z_index = 5
 	journal = Journal.new(path)
 	if world.practice:
+		if world.practice.section==world.practice.CLIMB:
+			climb = preload("res://lab/blade_climb.gd").new()
+			add_child(climb)
 		world.practice.start_round(self)
 	else:
 		enter(journal.section,journal.midpoint)
@@ -47,7 +51,11 @@ func enter(index: int, middle := false, returning := false) -> void:
 	if world.practice:
 		# A pista de treino não tem aventuras secundárias ou coletas.
 		route.ledges.clear()
-		world.rebuild(route.floors,route.ledges,[exit_x-1130,exit_x+51])
+		if climb:
+			route.floors = [Rect2(exit_x-1390,560,1530,620)]
+		world.rebuild(route.floors,route.ledges,[exit_x-1260,exit_x+51] if climb else [exit_x-1130,exit_x+51])
+		if climb:
+			world.solid(Rect2(exit_x-1450,-600,60,1500),false,world.terrain)
 	else:
 		world.rebuild(route.floors,route.ledges,[230,route.map_x(4750)]+interior_lights())
 	trials = preload("res://lab/trials.gd").new()
@@ -126,6 +134,8 @@ func king_stage() -> bool:
 	return journal.section==0 and (not world.practice or world.practice.section==world.practice.KING)
 
 func objective() -> String:
+	if climb and not journal.has("bells"):
+		return "A espada vira ponte"
 	if journal.finished:
 		return "Capítulo concluído  •  Portão aberto"
 	if world.practice and journal.has("bells"):
@@ -155,6 +165,11 @@ func bearing(x: float) -> String:
 	return "" if absf(dx)<85 else ("  →" if dx>0 else "  ←")
 
 func tick(dt: float) -> void:
+	if climb:
+		peril.tremor = maxf(0,peril.tremor-dt)
+		climb.tick(dt)
+		world.practice.record(self,dt)
+		return
 	giant.step(dt)
 	echo.advance(dt)
 	if world.practice:

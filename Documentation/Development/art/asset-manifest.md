@@ -1,5 +1,8 @@
 # Manifesto gráfico · MVP
 
+## Ensaio da espada
+king_bridge.png (1536 × 1024) e climb.png (1254 × 1254), gerados para o projeto a partir de king_sword.png e hero.png. O primeiro é dividido em planos pelo shader blade_climb.gdshader. Uma região de king.png completa a couraça atrás do braço. O segundo tem quatro poses de captura, transferência, apoio e ataque, com pivôs de mão explícitos. Revisar a separação dos planos no aparelho.
+
 ## Rei da Coroa
 A malha de king_sword.png usa a guarda como pivô para alinhar punho e lâmina. A pose ocupa 685 unidades. Os degraus usam a pedra de ruins.png, com a borda dourada indicando a superfície. Os pontos vulneráveis reutilizam o elo em bell_trail.png. Sem novas texturas.
 

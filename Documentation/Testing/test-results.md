@@ -1,5 +1,10 @@
 # Resultados da preparação local
 
+## A espada vira ponte • 0.4.4 (12)
+ci/ponte.gd usa eventos de toque simulados, corre pela lâmina, agarra, atravessa a mão e o braço, ataca e verifica o retorno à campanha. ci/ponte_queda.gd cobre estocada, salto, soltura, fôlego esgotado, perda da janela e reinício. O teste visual em software cobre janelas de 960 × 540 e 900 × 406. O vídeo usa 30 FPS fixos e não mede a velocidade real do aparelho.
+
+Pendente no POCO F6. Repetir três vezes em cada limite de FPS, conferir o diagnóstico, toque na argola, reconhecimento do fecho, sobreposição da interface, estabilidade térmica e fluidez. Conferir se o jogador entende a transferência mantendo o direcional pressionado sem precisar de instruções externas.
+
 ## Rei da Coroa • prévia Android, compilação 11 de Ecos Rei 0.4.4
 Godot 4.7.2 no Linux. O teste ci/coroa.gd parte do portão, com os guardas vencidos e selo ativo. Usa entradas de movimento, pulo e ataque até a vitória. Faz uma segunda tentativa na primeira abertura para verificar o limite de dano. O teste ci/coroa_erros.gd mede a perda da abertura, danos dos padrões isolados e reinício. O teste de capítulo usa reposicionamento e verifica progressão. A sessão pelo menu de treino a 60 FPS simulados venceu e retornou à campanha com as mesmas marcas.
 
