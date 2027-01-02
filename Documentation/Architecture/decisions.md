@@ -48,3 +48,6 @@ o diário v1 e os controles. Identificador de instalação próprio para compara
 com Guarda. Riscos a verificar incluem sobreposição com HUD, pose no limite
 direito, tremor, custos de transparência e retomada. Para reverter, usar a
 instalação anterior, que conserva seu próprio progresso.
+
+## Campanha do sino • proposta em avaliação
+O [GDD de campanha](Ecos-GDD.md) propõe comparar a espada móvel com os degraus da 0.4.4 antes de reconstruir o jogo. Manter a versão jogável e os saves intactos. O risco principal é perder leitura e apoio no toque. A sala de teste pode ser descartada sem migração. Nenhuma mudança de fase.

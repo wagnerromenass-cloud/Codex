@@ -20,3 +20,6 @@ Usar builds internos de teste quando autorizados nas fases anteriores. Publicaç
 ### Fase 4 · revisão 0.4.3
 
 Comparar o aprendizado no Refúgio, o ritmo da Ponte e a precisão do Portão. Observar retornos à margem, tempo entre tentativas, rotas evitadas e a leitura do aviso quando há arqueiro na margem. Aguardar avaliação do capítulo antes da próxima fase.
+
+## Estudo de campanha • sem mudança de fase
+Consultar o [plano de produção](../Architecture/Ecos-GDD.md). Primeiro ensaio proposto em cena isolada com uma espada, duas pegas e queda recuperável. A Fase 5 continua suspensa.
